@@ -1,5 +1,7 @@
 # InnerSpeech2: AI gang + biobrain
 
+EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
+
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
 **Status (Dec 9 2026):**
