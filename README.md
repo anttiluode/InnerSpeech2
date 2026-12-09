@@ -1,11 +1,14 @@
 # InnerSpeech2: AI gang + biobrain
 
+**Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
+
 **Status (Dec 9 2026):**
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
 - **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
 - **Gate 1, the first closed loop, has run.** Results are below and in `runs/gate1_results.txt`: L1 holds, L2 and L3
   fail. The soft ticks turned out identical to thinking out loud.
+- **Gate 1b, staying before the decision, is written and CPU-tested, not yet run:** `python gate1b.py`.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -93,6 +96,53 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Gate 1b: staying before the decision (`gate1b.py`)
+
+### digits (`is2/g1b_digits.py`)
+
+Gate 1 found the answer's digit in J-space 54% of the time after 32 pause ticks. Is the *correct* digit in the top
+25 more often than the other digits (Neon)?
+
+### fork (`is2/g1b_fork.py`): the intersection
+
+38 riddles in 19 pairs. The first clue forks ("a yellow fruit"); the model writes a first guess; the second clue
+decides ("long and curved" → banana, "sour, for lemonade" → lemon). The pairs share the first clue, so the same early
+guess is right for one and wrong for the other. The guess slot holds the fork itself, with no thought-mode preamble.
+
+What fills the guess slot:
+- **commit:** the top word, or a sampled word (8 draws);
+- **blend:** soft tokens, top 10 or the full distribution;
+- **branch:** the top 2 or 4 first words as separate cache branches. An evaluator weighs each branch by p(its guess)
+  × p(the second clue's text | that guess), i.e. how well the new evidence fits what the branch imagined (Antti's
+  two routes);
+- **no guess** at all;
+- **diagnostics:** the right or the wrong word written in.
+
+Predictions:
+- **F1:** the fork is real (median top-1 probability < 0.7);
+- **F2:** committing early hurts when the guess is wrong;
+- **F3:** branches beat the blend (the lionsheep question);
+- **F4:** the blend escapes the anchor.
+
+### evaluator (`is2/g1b_eval.py`): "the tiredness chose that, not me"
+
+The setup:
+- 16 two-option scenarios, each in both orders ("take a nap on the sofa" / "go for a long run", … "rest at home" /
+  "climb the big hill in Kallio by bike").
+- The model imagines each option in its own words, from a neutral frame, *before* any state is given. So the
+  imagined branches are token-for-token identical in both states.
+- Only then: "Right now I am tired / energetic. I choose option".
+
+Predictions:
+- **E1:** the state moves the choice, with the map and the branches fixed.
+- **E2:** mlp18 is part of the evaluator. Patching it from the state word on removes at least 20% of the gap, so it
+  generalises from Always/Never to valuation.
+
+Also measured:
+- mlp16, mlp17, mlp21, attn21, the relay heads, the slot heads, random heads;
+- whether the choosing position re-reads the branch it then picks;
+- a sanity check: all heads after the state word remove 100% of the gap. They remove exactly 1.0 in the CPU test.
 
 ## Gate 1 results (Qwen3-1.7B, Dec 9)
 
