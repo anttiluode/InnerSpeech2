@@ -4,7 +4,8 @@
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
 - **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
-- **Gate 1, the first closed loop, is written and CPU-tested, not yet run:** `python gate1.py`.
+- **Gate 1, the first closed loop, has run.** Results are below and in `runs/gate1_results.txt`: L1 holds, L2 and L3
+  fail. The soft ticks turned out identical to thinking out loud.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -92,6 +93,44 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Gate 1 results (Qwen3-1.7B, Dec 9)
+
+Verdicts: **L1 holds**, L2 fails, L3 fails.
+
+**The loop helps, but the soft ticks are thinking out loud in disguise.**
+- soft_top10, soft_full and hard give the same numbers, mostly to two decimals: soft minus hard is between
+  −0.19 and +0.05 nats at every k on both tasks. Their J-space curves are identical.
+- Most likely, in its thought mode the model's next-word distribution is almost one-hot. Its preamble
+  ("Okay, let's see…") is nearly deterministic, so Σ p_i E_i is just the top word's embedding. The loop carried
+  exactly what text carries.
+- The superposition idea (keeping several candidates alive) has **not been tested yet**, because the model was
+  never uncertain while thinking. Tick entropy was not logged, so this is an inference from soft = hard.
+
+**Content ticks beat pause ticks, and never do damage.**
+
+Landmarks:
+- k = 0 gives 17% exact; with content ticks, 36–44%.
+- 10 wrong → right, 0 right → wrong.
+- Pause ticks make things *worse* with length: −4.4 → −6.2 nats, and 1–2 right → wrong.
+- L1 holds: 2 soft ticks beat 2 pause ticks by +1.47 nats [0.90, 2.08].
+- Most of the gain arrives at tick 1, and repeating tick 1 does nearly as well (soft − echo at k = 8: −0.12). On
+  this task the gain is mostly the first thought word or the format, not deliberation.
+
+Sums:
+- Nothing is exact at k = 0. At 32 ticks, **21%** are exact, 10 wrong → right, 0 right → wrong.
+- At 32 ticks, soft beats pause ticks by +1.99 nats and the echo by +2.34.
+- The pre-registered k = 8 fails L2: soft is −0.59 against pause ticks there, a dip between k = 4 (+1.26) and
+  k = 32. Eight tokens probably end mid-preamble.
+- Real progress needs more ticks than predicted, and it is exactly as good as thinking out loud.
+
+**The J-space observer.**
+- The top 25 keeps moving tick to tick (displacement 0.5–1.0), and nothing from tick 1 survives past tick 4.
+- On landmarks, the bridge country and the answer appear in the readout only around tick 32 (19%).
+- L3 fails: the bridge never surfaces at ticks 1–2.
+- Question nouns persist no more than other words (0.25 vs 0.20).
+- In the sums, pause ticks show a digit at tick 32 in 54% of items, but the first digits are common, so that is
+  probably generic digit content.
 
 ## Gate 1: the first closed loop (`gate1.py`, `is2/gate1_loop.py`)
 
