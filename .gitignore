@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+runs/smoke/
+runs/**/readout_gram.pt
+runs/**/prep_k*.pt
