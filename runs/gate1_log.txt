@@ -1,0 +1,92 @@
+
+===== gate1.py 2026-12-09 16:25  
+
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B
+  preflight: chat template yes; assistant turn opens with '|im_start|>assistant\n<think>\n\n</think>\n\n'
+  preflight: 78 of 85 concrete nouns are one token (G1, G4); G4 switch (' Always', ' Never'); G5 slot ' ...'
+  preflight: answers ' 5' -> lead [' '] first '5'; ' red' -> lead [] first ' red'; ' Paris' -> lead [] first ' Paris'; ' Kuala Lumpur' -> lead [] first ' Kuala'
+[Qwen3-1.7B] loop ...
+  Gate 1: 84 items; thought frame '|>assistant\n<think>\n' ... '\n</think>\n\nThe answer is'; pause ' ...'
+    Gate 1 item 12/84
+    Gate 1 item 24/84
+    Gate 1 item 36/84
+    Gate 1 item 48/84
+    Gate 1 item 60/84
+    Gate 1 item 72/84
+    Gate 1 item 84/84
+[Qwen3-1.7B] loop done in 10.9 min
+InnerSpeech2 Gate 1 results
+====================================================================================================
+Predictions (written after Gate 0c, before this run):
+Gate 1 (written Dec 9 2026 after Gate 0c, before this run). Bootstrap over items; paired comparisons.
+  L1  Landmarks: the wire carries the bridge without a helper prompt. log p(answer) with 2 soft_top10 ticks is
+      higher than with 2 neutral ticks (interval above 0).
+  L2  Arithmetic: deliberation beyond extra compute and beyond echo. log p(answer) with 8 soft_top10 ticks is
+      higher than with 8 neutral ticks AND than with 8 repeat1 ticks (both intervals above 0), and wrong -> right
+      flips outnumber right -> wrong flips against k = 0.
+  L3  The J-space moves toward the bridge while silent: on landmarks the bridge country enters the top-25 readout
+      at some tick in 1..2 more often with soft_top10 than with neutral ticks (interval of the difference above 0).
+  Descriptive: every condition at every k for both tasks (log p, exact, entropy, flips), soft_full and hard, the
+  J-space displacement / retention / surfacing curves, anchors vs other words, k = 32.
+====================================================================================================
+
+##### Qwen3-1.7B
+
+Gate 1  the closed loop (84 items; predictions at k = 8)
+  landmarks (36 items): k = 0 log p(answer) -5.74 [-7.04, -4.52], exact 17%
+    log p(answer) by ticks k:                  1               2               4               8              32
+      soft_top10                    -3.70 (36%)    -3.66 (39%)    -3.81 (44%)    -3.98 (42%)    -3.71 (44%)
+      soft_full                     -3.71 (36%)    -3.66 (39%)    -3.84 (44%)    -4.05 (42%)    -3.69 (44%)
+      hard                          -3.71 (36%)    -3.65 (39%)    -3.80 (42%)    -3.82 (42%)    -3.52 (44%)
+      neutral                       -4.43 (17%)    -5.13 (17%)    -5.73 (14%)    -5.98 (14%)    -6.17 (11%)
+      repeat1                       -3.70 (36%)    -3.90 (33%)    -3.88 (33%)    -3.87 (39%)    -3.90 (36%)
+    flips against k = 0 (wrong->right / right->wrong):
+      soft_top10                       7 / 0            8 / 0           10 / 0            9 / 0           10 / 0     
+      soft_full                        7 / 0            8 / 0           10 / 0            9 / 0           10 / 0     
+      hard                             7 / 0            8 / 0            9 / 0            9 / 0           10 / 0     
+      neutral                          0 / 0            0 / 0            0 / 1            0 / 1            0 / 2     
+      repeat1                          7 / 0            6 / 0            6 / 0            8 / 0            7 / 0     
+    entropy of the first answer token: soft_top10 0.71 0.74 0.67 0.62 0.62; neutral 0.70 0.51 0.40 0.38 0.36; hard 0.72 0.74 0.67 0.63 0.63
+    k=1  soft_top10 minus neutral +0.73 [+0.24, +1.25]; minus repeat1 +0.00 [+0.00, +0.00]; minus hard +0.01 [-0.02, +0.04]
+    k=2  soft_top10 minus neutral +1.47 [+0.90, +2.08]; minus repeat1 +0.25 [+0.07, +0.42]; minus hard -0.00 [-0.04, +0.03]
+    k=4  soft_top10 minus neutral +1.92 [+1.06, +2.80]; minus repeat1 +0.07 [-0.10, +0.23]; minus hard -0.01 [-0.11, +0.08]
+    k=8  soft_top10 minus neutral +2.00 [+1.06, +2.97]; minus repeat1 -0.12 [-0.31, +0.06]; minus hard -0.16 [-0.32, -0.04]
+    k=32 soft_top10 minus neutral +2.46 [+1.38, +3.58]; minus repeat1 +0.19 [-0.26, +0.64]; minus hard -0.19 [-0.52, +0.02]
+    J-space observer over internal time (tick 1 .. 32): displacement / retention of tick 1 / answer word in top 25 / bridge in top 25
+      soft_top10  disp 1.00 0.58 0.89 0.82 0.87 0.81 | ret 1.00 0.42 0.05 0.00 0.00 0.00 | ans 0.00 0.00 0.00 0.06 0.06 0.19 | bridge 0.00 0.00 0.00 0.00 0.03 0.19 | persist anchors 0.25 vs others 0.20
+      soft_full   disp 1.00 0.58 0.87 0.82 0.87 0.81 | ret 1.00 0.42 0.06 0.00 0.00 0.00 | ans 0.00 0.00 0.00 0.06 0.06 0.17 | bridge 0.00 0.00 0.00 0.00 0.03 0.19 | persist anchors 0.26 vs others 0.20
+      hard        disp 1.00 0.58 0.98 0.84 0.86 0.78 | ret 1.00 0.42 0.00 0.00 0.00 0.00 | ans 0.00 0.00 0.00 0.03 0.06 0.11 | bridge 0.00 0.00 0.06 0.00 0.03 0.14 | persist anchors 0.24 vs others 0.19
+      neutral     disp 1.00 0.64 0.67 0.36 0.21 0.46 | ret 1.00 0.36 0.06 0.09 0.09 0.04 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00 | persist anchors 0.50 vs others 0.60
+      repeat1     disp 1.00 0.36 0.49 0.44 0.19 0.14 | ret 1.00 0.64 0.20 0.17 0.15 0.21 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00
+  arithmetic (48 items): k = 0 log p(answer) -12.80 [-14.48, -11.11], exact 0%
+    log p(answer) by ticks k:                  1               2               4               8              32
+      soft_top10                   -11.13 ( 0%)   -10.10 ( 4%)    -9.38 ( 8%)   -10.29 ( 4%)    -7.09 (21%)
+      soft_full                    -11.12 ( 0%)   -10.13 ( 4%)    -9.39 ( 8%)   -10.28 ( 6%)    -7.13 (21%)
+      hard                         -11.18 ( 0%)   -10.12 ( 2%)    -9.36 ( 8%)   -10.23 ( 4%)    -7.12 (21%)
+      neutral                       -9.99 ( 0%)   -10.54 ( 0%)   -10.64 ( 0%)    -9.70 ( 0%)    -9.08 ( 0%)
+      repeat1                      -11.13 ( 0%)   -10.84 ( 2%)   -10.32 ( 4%)   -10.17 ( 4%)    -9.43 ( 4%)
+    flips against k = 0 (wrong->right / right->wrong):
+      soft_top10                       0 / 0            2 / 0            4 / 0            2 / 0           10 / 0     
+      soft_full                        0 / 0            2 / 0            4 / 0            3 / 0           10 / 0     
+      hard                             0 / 0            1 / 0            4 / 0            2 / 0           10 / 0     
+      neutral                          0 / 0            0 / 0            0 / 0            0 / 0            0 / 0     
+      repeat1                          0 / 0            1 / 0            2 / 0            2 / 0            2 / 0     
+    entropy of the first answer token: soft_top10 1.31 0.40 0.06 1.12 1.02; neutral 1.02 0.83 0.78 1.05 1.17; hard 1.31 0.40 0.07 1.12 1.01
+    k=1  soft_top10 minus neutral -1.15 [-1.80, -0.48]; minus repeat1 +0.00 [+0.00, +0.00]; minus hard +0.05 [-0.03, +0.13]
+    k=2  soft_top10 minus neutral +0.44 [-0.22, +1.10]; minus repeat1 +0.74 [+0.47, +1.00]; minus hard +0.02 [-0.05, +0.09]
+    k=4  soft_top10 minus neutral +1.26 [+0.74, +1.76]; minus repeat1 +0.94 [+0.45, +1.43]; minus hard -0.02 [-0.09, +0.05]
+    k=8  soft_top10 minus neutral -0.59 [-1.22, +0.03]; minus repeat1 -0.13 [-0.43, +0.16]; minus hard -0.06 [-0.13, +0.00]
+    k=32 soft_top10 minus neutral +1.99 [+0.97, +2.95]; minus repeat1 +2.34 [+1.26, +3.38]; minus hard +0.04 [-0.07, +0.15]
+    J-space observer over internal time (tick 1 .. 32): displacement / retention of tick 1 / answer word in top 25 / bridge in top 25
+      soft_top10  disp 1.00 0.68 1.00 0.46 0.92 0.70 | ret 1.00 0.32 0.24 0.12 0.00 0.02 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00
+      soft_full   disp 1.00 0.68 1.00 0.46 0.92 0.70 | ret 1.00 0.32 0.24 0.12 0.00 0.02 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00
+      hard        disp 1.00 0.68 1.00 0.45 0.92 0.69 | ret 1.00 0.32 0.24 0.12 0.00 0.04 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00
+      neutral     disp 1.00 0.84 0.45 0.30 0.26 0.38 | ret 1.00 0.16 0.12 0.08 0.12 0.04 | ans 0.00 0.00 0.00 0.00 0.00 0.54 | bridge 0.00 0.00 0.00 0.00 0.00 0.24
+      repeat1     disp 1.00 0.39 0.44 0.38 0.13 0.21 | ret 1.00 0.61 0.21 0.26 0.17 0.17 | ans 0.00 0.00 0.00 0.00 0.00 0.00 | bridge 0.00 0.00 0.00 0.00 0.00 0.00
+  L3 bridge surfaces at tick 1-2, soft_top10 minus neutral: +0.00 [+0.00, +0.00]
+  L1 HOLDS; L2 fails; L3 fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: L1 holds, L2 fails, L3 fails
+wrote runs\gate1_results.txt
