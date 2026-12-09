@@ -86,6 +86,14 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
     - Soft ticks = hard ticks, because the model is almost never unsure in its thought mode. Not yet better than
       thinking out loud.
 
+20a. **Gate 1b** (Dec 9).
+    - Digits: the correct digit stands out in J-space after 32 pause ticks (58% vs 34% for other digits; rank 4.2 vs
+      5.5): latent arithmetic that does not reach the answer.
+    - The fork test measured format, not deliberation: the first guess was a wide-open word (top-1 p 0.10), and
+      writing the wrong answer helped as much as the right one. The lionsheep question is still open.
+    - The evaluator swap moves the choice (G +1.64), but mlp18 is one of many carriers (29%; attn21 30%, slot heads 24%,
+      random heads 9%).
+
 ## 5. What failed (kept on purpose)
 
 21. **TuftFormer:** top-down feedback adds ≤ 0.002 nats/token over a plain adapter (P24, P26, P27).
@@ -108,7 +116,16 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
 - stopping on its own;
 - a brain ↔ AI geometry match.
 
-## 8. Rules that have held up
+## 8. Build 1 (started Dec 9): take the shortcut away
+
+27. **Why:** every gate found the same absence, because the free KV cache removes every reason to hold. Build 1
+    gives the frozen model only a 32-token window and a trained delta-rule matrix memory as the only road to anything
+    older, then puts Gate 0's instruments on it (P1, M1–M3 in the README). Known engineering (Infini-attention, RMT,
+    Titans, DeltaNet); the measurements are the new part.
+28. **A sliding-window mask does not cut context:** information hops one window per layer (28 × 32 ≈ 900 tokens).
+    Only one pass per window removes old tokens for real (tests/test_memory.py).
+
+## 9. Rules that have held up
 
 - Predictions are written into the code before the run; failures are kept.
 - Held-out words, random-head controls, and exact identity tests on every tool.

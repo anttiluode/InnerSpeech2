@@ -8,8 +8,11 @@
 - **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
 - **Gate 1, the first closed loop, has run.** Results are below and in `runs/gate1_results.txt`: L1 holds, L2 and L3
   fail. The soft ticks turned out identical to thinking out loud.
-- **Gate 1b, staying before the decision, is written and CPU-tested, not yet run:** `python gate1b.py`.
-- Nothing is built yet. All predictions were written into the code before each run.
+- **Gate 1b has run.** Results are below and in `runs/gate1b_results.txt`. Six of seven predictions pass as
+  written, but the fork test measured format rather than deliberation, and mlp18 is not special in the evaluator.
+- **Build 1, the first thing actually built, is written and CPU-tested, not yet run:** `python build1.py`. The model
+  sees only a short window; a small trained matrix memory is the only road to anything older; then Gate 0's
+  instruments go on it. All predictions were written into the code before any training.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
 
@@ -96,6 +99,96 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Build 1: take the shortcut away and see what has to grow (`build1.py`)
+
+**Why.** Six gates on the frozen model said one thing: its KV cache is free and lossless, so nothing inside it ever
+needs to hold, rehearse, gate or choose. It re-reads. More probing of the frozen model keeps finding the same absence.
+Build 1 removes the shortcut, gives the model one place to keep things, and then asks whether the circuits that were
+missing appear once they are needed. That turns "the model regrows only what it is forced to" from a story into an
+experiment.
+
+**The window** (`is2/memory.py`). Every prediction at position t is made by its own forward pass over the chat frame
+(the attention sink, StreamingLLM) plus the last W = 32 tokens, with their original position ids. Anything older has
+no road to t.
+- A finding on the way: an ordinary sliding-window attention mask does **not** cut anything. Information hops one
+  window per layer, so 28 layers × 32 tokens reach ~900 tokens back. The first CPU check caught it. One pass per
+  window is the version that really cuts.
+- A second trap: newer transformers read the jump in position ids (sink → window) as two packed sequences and wall
+  the sink off. An explicit all-ones attention mask turns that off.
+
+**The memory.** One site at depth 0.33 (layer 9 in Qwen3-1.7B), 8 heads × 64, ~4.2 M parameters; the model stays
+frozen.
+- Write source of token s: h_9 at the last position of s's own window (the state just after reading s).
+- Delta rule (DeltaNet): `M ← M + β_s (v_s − M k_s) k_sᵀ`, with a learned write gate β_s ∈ (0, 1).
+- Token s is written when it **leaves** the window, so the window ending at t reads exactly what it cannot see.
+- Read at every window position j: `h_9[j] += W_o (M_t q_j)`. W_o starts at zero, so the untrained memory *is* the
+  window-only model.
+
+**Training** (`is2/m_train.py`): the teacher is the same frozen model with its full context. Loss: KL(teacher ‖
+windowed + memory) at positions the window alone cannot handle. Four kinds of draws, all on training material only:
+binding and arithmetic stories with a distractor (G5's), the timing instructions with the teacher's own answers
+(G1's), and Always / Never goals with a long forced note (G4's).
+
+**Test material never seen in training:** other names, objects and distractors for the stories; for timing and goal,
+exactly Gate 0's G1 / G4 words, which are excluded from the training words.
+
+**Credit.** A short context plus a delta-rule or compressive memory is known engineering: Infini-attention
+(Munkhdalai et al. 2024), Recurrent Memory Transformer (Bulatov et al. 2022), Titans (Behrouz et al. 2025), DeltaNet
+(Schlag et al. 2021; Yang et al. 2024). Building it is not the contribution. The measurement afterwards is.
+
+**Predictions (written before any training, `is2/m_eval.py`):**
+- **P1, the build works:** on held-out stories the memory recovers at least half of the gap between the window alone
+  and the full context, and a story's own memory beats its partner's memory written in its place.
+- **M1, G1 again** (0.0000 on the full-context model): with the instructed word outside the window, the memory's
+  read shows a timing tilt (later vs now) and an intent signal (later vs avoid). The window alone must read
+  exactly 0 on average; the full-context model at the same positions is reported beside it.
+- **M2, G4 again:** with the Always / Never switch only in the memory, patching mlp18 still removes ≥ 20% of the gap.
+  Sanity: patching the memory's own add removes ~100%.
+- **M3, B3 again:** stated hypothesis "the memory packs the answer when it writes": switching off the writes of the
+  closing sentence ("Keep in mind where the key is.") costs more than switching off the raw facts (the colours,
+  the numbers). If it fails the other way, the memory stores raw facts and the question computes the answer, as in
+  the frozen model. Control: as many random story positions.
+- Capacity check: free writing under "first sentence / last sentence / never", full vs window vs memory.
+
+**Run it:** `python build1.py` (same setup as the gates: `../OffsetResolvedJspaceLens` for the lens; M2 reads the slot
+heads from `runs/Qwen3-1.7B/b1.json`). It first writes the teacher's answers for the training words, then trains
+(checkpointed every 100 steps, resumable), then runs the measurements, each saved as it finishes. Time on the
+3060 is untested; a guess is 1–2 hours. `python build1.py --smoke` runs everything on a tiny CPU model.
+
+**CPU checks** (`python tests/test_memory.py`, float64): a window wider than the text is the ordinary model; a token
+older than the window cannot reach t at any depth, while the sink and the window still can; the untrained memory
+equals the window-only model exactly; a token enters the memory exactly when it leaves the window; the scan equals the
+delta rule written out naively; step-by-step generation equals the batch forward; gradients reach only the memory.
+
+## Gate 1b results (Qwen3-1.7B, Dec 9)
+
+Verdicts: D1 holds, F1 holds, F2 holds, F3 holds, F4 fails, E1 holds, E2 holds. Read honestly, the passes mostly do
+not mean what they were written to mean.
+
+**Digits (D1): a real, modest win.** At tick 32 of the pause ticks, the correct first digit is in the J-space top 25
+58% of the time, against 34% for an average other digit (+0.24 [+0.09, +0.38]); its mean rank among the ten is 4.2
+(chance 5.5). Gate 1's 54% was not only a generic number prior: some latent arithmetic is there and does not reach
+the answer.
+
+**The fork measured format, not deliberation.**
+- The "fork" was not a two-way choice: median top-1 probability 0.10, entropy 6.4, greedy first guess right 5%. The
+  model did not know what kind of word to write.
+- Writing the **wrong** answer as the guess (−1.72) helps as much as writing the **right** one (−1.93), and both
+  beat every other condition. Any plausible word in the slot helps; its content barely matters.
+- F3 ("branches beat the blend", +2.10) passed because the top-10 blend was the worst condition of all (−5.84,
+  worse than committing): a mix of ten junk words. The full-distribution blend (−2.91) is about as good as four
+  branches (−2.63). **The lionsheep question was not answered.**
+
+**The evaluator swap was mostly reading comprehension** (Neon's warning).
+- The state gap is real (G = +1.64 [+0.69, +2.53]), but the choice fully flips in 34% of versions, and each state
+  picks its own option only 53–56% of the time.
+- mlp18 removes 29% of G, but so do attn21 (30%), the slot heads (24%), mlp24 (22%) and the relay heads (16%); random
+  heads remove 9%. E2 passes as written; mlp18 is not special here. Everything downstream of "tired" carries part.
+- The imagined branches were boilerplate ("what will happen? What if I take a nap…"), so "the map stays fixed" was
+  trivially true.
+
+What it means: probing the frozen model keeps finding the same absence. Hence Build 1.
 
 ## Gate 1b: staying before the decision (`gate1b.py`)
 
@@ -553,7 +646,7 @@ disease atlas as its acceptance test.
 - Neon (Gemini): the full-vocabulary KL check; cross-word specificity; the Gate 0 brief; the basal ganglia and theta
   rollout picture; reading mlp18 out of G4's upstream table; patching mlp18 against the goal heads; cache
   thinning.
-- Claude (Opus 5.5): the preparatory subspace, the code and tests.
+- Claude (Opus 5.5): the preparatory subspace, Build 1's design, the code and tests.
 
 Built on:
 - Gurnee et al. (2026), the J-lens, J-space and broadcast heads;
