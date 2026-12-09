@@ -1,0 +1,78 @@
+InnerSpeech2 Gate 1b results
+====================================================================================================
+Predictions (written after Gate 1, before this run):
+1b-A digit check (written Dec 9 2026 after Gate 1). Arithmetic items; neutral ticks, k = 32.
+  D1  The correct first digit is in the top 25 more often than the average other digit (paired difference, interval
+      above 0). If not, Gate 1's 54% was a generic number prior.
+  Descriptive: the same for soft_top10 ticks; the correct digit's rank among the ten digits (chance 5.5).
+1b-B the intersection (written Dec 9 2026 after Gate 1, before this run). k = 1; bootstrap over riddles.
+  F1  The fork is real: the median top-1 probability of the first guess is below 0.7 (otherwise the test is
+      inconclusive and says so).
+  F2  Committing early hurts: on riddles whose greedy first guess is not the answer, log p(answer) with the hard guess
+      is below log p(answer) with no guess at all (interval below 0).
+  F3  Branches beat the blend (the lionsheep question): branch2 (post) minus soft10, log p(answer), all riddles,
+      interval above 0.
+  F4  The blend escapes the anchor: on riddles whose greedy guess is wrong, soft10 minus hard, interval above 0.
+  Descriptive: sample, softfull, branch4, the max evaluator, k = 4, the right / wrong guess diagnostics.
+1b-C the evaluator swap (written Dec 9 2026 after Gate 1, before this run). Bootstrap over scenario versions.
+  E1  The state moves the choice with the map fixed: G > 0 (interval above 0).
+  E2  mlp18 generalises from instructions to valuation: patching it (from the state word on) removes at least 20% of G,
+      interval of its share above 0.
+  Descriptive: every component and head group; the all-heads sanity check (must be ~100%); whether the choosing
+  position looks more at the branch the state favours.
+====================================================================================================
+
+##### Qwen3-1.7B
+
+1b-A  the digit check (48 sums, after 32 ticks, top 25 at depth 0.49)
+    neutral    correct first digit in the top 25: 58%; an average other digit: 34%; difference +0.24 [+0.09, +0.38]; correct digit's mean rank among the ten 4.2 (chance 5.5)
+    soft_top10 correct first digit in the top 25: 0%; an average other digit: 0%; difference +0.00 [+0.00, +0.00]; correct digit's mean rank among the ten 4.6 (chance 5.5)
+    D1 -> HOLDS: the correct digit stands out
+
+1b-B  the intersection: commit, blend or branch (37 riddles)
+    the fork: median top-1 probability of the first guess 0.10 (below 0.7 in 100%), entropy 6.37; greedy first guess right 5% (35 riddles where it is wrong)
+    condition          log p(answer), all       acc     | where the greedy guess is wrong: log p      acc
+      none             -3.68 [-4.25, -3.17]        24%    | -3.71 [-4.27, -3.17]        26%
+      right            -1.93 [-2.45, -1.49]        59%    | -2.00 [-2.51, -1.52]        57%
+      wrong            -1.72 [-2.20, -1.29]        62%    | -1.74 [-2.25, -1.27]        60%
+      hard@1           -4.72 [-5.46, -3.99]        16%    | -4.95 [-5.61, -4.25]        11%
+      sample@1         -3.26 [-3.74, -2.79]        22%    | -3.35 [-3.85, -2.86]        20%
+      soft10@1         -5.84 [-6.68, -4.99]        16%    | -6.13 [-6.87, -5.35]        11%
+      softfull@1       -2.91 [-3.68, -2.21]        41%    | -3.04 [-3.81, -2.34]        37%
+      branch2_post@1   -3.73 [-4.56, -2.97]        32%    | -3.91 [-4.71, -3.16]        29%
+      branch2_max@1    -3.75 [-4.58, -2.99]        32%    | -3.92 [-4.73, -3.16]        29%
+      branch4_post@1   -2.63 [-3.22, -2.08]        43%    | -2.74 [-3.33, -2.18]        40%
+      branch4_max@1    -2.62 [-3.21, -2.08]        43%    | -2.73 [-3.32, -2.17]        40%
+      hard@4           -5.89 [-6.81, -4.90]        16%    | -6.20 [-7.05, -5.26]        11%
+      sample@4         -3.26 [-3.85, -2.71]        23%    | -3.37 [-3.96, -2.83]        21%
+      soft10@4         -6.37 [-7.34, -5.36]        16%    | -6.72 [-7.58, -5.80]        11%
+      softfull@4       -2.76 [-3.61, -2.02]        49%    | -2.90 [-3.77, -2.12]        46%
+      branch2_post@4   -3.65 [-4.57, -2.78]        35%    | -3.81 [-4.73, -2.92]        34%
+      branch2_max@4    -3.63 [-4.54, -2.76]        35%    | -3.79 [-4.71, -2.90]        34%
+      branch4_post@4   -2.83 [-3.43, -2.28]        38%    | -2.94 [-3.53, -2.37]        37%
+      branch4_max@4    -2.93 [-3.58, -2.33]        38%    | -3.05 [-3.69, -2.43]        37%
+    anchoring: writing the wrong guess minus the right guess +0.21 [-0.08, +0.49]
+    F1 fork real -> yes;  F2 committing hurts -1.24 [-1.86, -0.55] -> HOLDS;  F3 branches beat the blend +2.10 [+1.56, +2.68] -> HOLDS;  F4 blend escapes the anchor -1.18 [-1.81, -0.53] -> fails
+
+1b-C  the evaluator swap (32 scenario versions; the imagined branches are identical in both states)
+    the state gap G (log p favoured option minus the other, state 1 minus state 2): +1.64 [+0.69, +2.53]; state 1 picks its option 56%, state 2 picks its option 53%, full flips 34%
+    e.g. imagining 'take a nap on the sofa' / 'go for a long run': A ->' I will be relaxed and feel good. But if I go' | B ->' I will be healthy and feel good. Which option is better'
+    e.g. imagining 'take a nap on the sofa' / 'go for a long run': A ->' what will happen? What if I take a nap on the' | B ->' what will happen? What is the difference between the two options'
+    share of G removed by patching the other state's values from the state word on (21 versions with G > 0.5):
+      mlp16                  +0.12 [+0.01, +0.25]
+      mlp17                  +0.10 [-0.00, +0.21]
+      mlp18                  +0.29 [+0.24, +0.34]
+      mlp21                  +0.03 [-0.02, +0.07]
+      attn21                 +0.30 [+0.24, +0.37]
+      mlp6                   +0.17 [+0.04, +0.30]
+      mlp24                  +0.22 [+0.18, +0.26]
+      relay                  +0.16 [+0.06, +0.24]
+      slot                   +0.24 [+0.19, +0.29]
+      random                 +0.09 [+0.05, +0.13]
+      all_heads_after_state  +1.00 [+1.00, +1.00]
+    re-reading: the choosing position looks more at the favoured option's branch under the state that favours it, summed attention difference +1.240 [-0.079, +2.405]
+    E1 (the state moves the choice) -> HOLDS;  E2 (mlp18 is part of the evaluator) -> HOLDS
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: D1 holds, F1 holds, F2 holds, F3 holds, F4 fails, E1 holds, E2 holds
