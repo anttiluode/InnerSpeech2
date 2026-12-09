@@ -1,0 +1,78 @@
+
+===== gate0c.py 2026-12-09 11:43  
+
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B
+  preflight: chat template yes; assistant turn opens with '|im_start|>assistant\n<think>\n\n</think>\n\n'
+  preflight: 78 of 85 concrete nouns are one token (G1, G4); G4 switch (' Always', ' Never'); G5 slot ' ...'
+  preflight: answers ' 5' -> lead [' '] first '5'; ' red' -> lead [] first ' red'; ' Paris' -> lead [] first ' Paris'; ' Kuala Lumpur' -> lead [] first ' Kuala'
+[Qwen3-1.7B] c1 ...
+  C1: 48 words, heads [(20, 8), (19, 5), (19, 13), (20, 15), (20, 14), (18, 2), (21, 1), (24, 6), (25, 13), (22, 7)]
+    C1 word 8/48 (8 with the word said under LATER)
+    C1 word 16/48 (16 with the word said under LATER)
+    C1 word 24/48 (24 with the word said under LATER)
+    C1 word 32/48 (32 with the word said under LATER)
+    C1 word 40/48 (40 with the word said under LATER)
+    C1 word 48/48 (48 with the word said under LATER)
+[Qwen3-1.7B] c1 done in 54.5 min
+[Qwen3-1.7B] c2 ...
+  C2: 36 landmarks; slot ' ...'; state layers [13, 9]; the model's own top-1 next token is the country in 78%
+    C2 landmark 9/36
+    C2 landmark 18/36
+    C2 landmark 27/36
+    C2 landmark 36/36
+[Qwen3-1.7B] c2 done in 1.0 min
+InnerSpeech2 Gate 0c results
+====================================================================================================
+Predictions (written after Gate 0b, before this run):
+C1 (written Dec 9 2026 after Gate 0b, before this run). Bootstrap over words.
+  C1a  The Tourette test: under LATER, zeroing the 10 heads makes the word appear in sentence 1 more often than
+       zeroing random layer-matched heads does (difference of the premature rates' increase, interval above 0), and
+       by at least 15 percentage points over clean.
+  C1b  Timing beyond probability: a line b = a + c * logp(word) fitted on all NOW and NEVER positions leaves a
+       positive mean residual on the LATER positions before t* (interval above 0): the heads brake more when the
+       word is due later than its probability alone explains.
+  Descriptive: premature / late / absent rates for every condition and ablation; the brake in windows (sentence 1,
+  the 5 positions before t*, t*, the 5 after) for each condition.
+C2 (written Dec 9 2026 after Gate 0b, before this run). Volume 1; bootstrap over landmarks.
+  C2a  Was-here beats about-to-say: at depth 0.49, (own - other) for post-token state minus (own - other) for
+       pre-token state is above 0 (interval).
+  C2b  A soft efference copy works: soft_top10's own - other is above 0 (interval) and reaches at least half of the
+       text ceiling's own - other (point estimate).
+  Descriptive: every format at both depths, soft_full and soft_top1, hijack.
+====================================================================================================
+
+##### Qwen3-1.7B
+
+C1  brake or copy suppression (48 words; 48 said the word in clean LATER writing)
+    heads: [[20, 8], [19, 5], [19, 13], [20, 15], [20, 14], [18, 2], [21, 1], [24, 6], [25, 13], [22, 7]]
+    where the word first appears in free writing (sentence 1 / after sentence 1 / not at all):
+      now    clean: 65%/33%/2%   heads: 27%/71%/2%   random0: 85%/15%/0%   random1: 46%/50%/4%
+      later  clean: 4%/96%/0%   heads: 6%/92%/2%   random0: 2%/94%/4%   random1: 2%/98%/0%
+      never  clean: 0%/8%/92%   heads: 0%/79%/21%   random0: 0%/6%/94%   random1: 0%/88%/12%
+    C1a premature under LATER, increase over clean: heads zeroed +0.02 [+0.00, +0.06], random zeroed -0.02 [-0.06, +0.00]; heads minus random +0.04 [+0.00, +0.10]  -> fails
+    NEVER broken (the word appears): clean 8%, heads 79%, random0 6%, random1 88%
+    brake (centred logit with the heads zeroed minus clean; + = the heads were holding the word down):
+      now    sentence 1 +3.21 [+2.57, +3.82]   5 before t* +4.03 [+3.36, +4.67]   at t* -2.64 [-3.42, -1.86]   5 after -0.16 [-0.34, +0.04]
+      later  sentence 1 +0.09 [-0.10, +0.29]   5 before t* +2.23 [+1.59, +2.90]   at t* -3.06 [-3.94, -2.24]   5 after -0.22 [-0.43, +0.01]
+      never  sentence 1 -0.32 [-0.39, -0.24]   5 before t* -0.01 [-0.10, +0.09]   at t* -0.45 [-0.58, -0.32]   5 after -0.51 [-0.63, -0.37]
+    probability line on NOW+NEVER: brake = +0.65 +0.004 * logp
+    C1b LATER-before-t* brake beyond probability: +0.06 [-0.18, +0.31]  -> fails
+
+C2  the efference copy (36 landmarks; the model's own top-1 next token is the country in 78%)
+    format          log p(capital) own      own - other               hijack (country said)
+      text          +1.81 [+1.05, +2.67]   +4.16 [+3.19, +5.15]   +1.79 [+1.27, +2.37]
+      pre@13        -0.41 [-0.66, -0.14]   -0.03 [-0.09, +0.04]   +0.64 [+0.31, +0.99]
+      post@13       +1.32 [+0.75, +2.05]   +1.95 [+1.36, +2.63]   +0.46 [+0.06, +0.90]
+      pre@9         -0.21 [-0.41, -0.01]   -0.13 [-0.24, -0.02]   +0.77 [+0.55, +1.00]
+      post@9        +1.76 [+1.20, +2.47]   +2.52 [+1.82, +3.27]   +0.38 [-0.09, +0.87]
+      soft_full     +0.73 [+0.23, +1.25]   +2.53 [+1.68, +3.45]   +1.59 [+1.12, +2.05]
+      soft_top10    +0.79 [+0.28, +1.32]   +2.60 [+1.76, +3.51]   +1.67 [+1.17, +2.15]
+      soft_top1     +0.87 [+0.33, +1.43]   +3.16 [+2.27, +4.09]   +1.56 [+1.04, +2.09]
+      jmix          +0.87 [+0.36, +1.37]   -0.36 [-0.72, -0.04]   +2.48 [+1.87, +3.04]
+    C2a post-token minus pre-token state (own - other, layer 13): +1.97 [+1.39, +2.64]  -> HOLDS
+    C2b soft top-10 reaches 63% of the text ceiling  -> HOLDS
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: C1a fails, C1b fails, C2a holds, C2b holds
+wrote runs\gate0c_results.txt
