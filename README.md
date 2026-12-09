@@ -3,7 +3,7 @@
 **Status (Dec 9 2026):**
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
-- **Gate 0c is written and CPU-tested, not yet run:** `python gate0c.py`.
+- **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -91,6 +91,55 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Gate 0c results (Qwen3-1.7B, Dec 9)
+
+Verdicts: C1a fails, C1b fails, **C2a holds, C2b holds**.
+
+**C2: the efference copy works.** The thought went into the silent slot in each form below. Own minus other is
+the change of log p(capital), in nats:
+
+| form | own − other | hijack (country said) |
+|---|---|---|
+| text (ceiling) | +4.16 | +1.79 |
+| state *before* the word, layer 13 / 9 | −0.03 / −0.13 | +0.64 / +0.77 |
+| state *after* the word, layer 13 / 9 | **+1.95 / +2.52** | +0.46 / +0.38 |
+| soft token, full distribution | **+2.53** | +1.59 |
+| soft token, top 10 | **+2.60** (63% of text) | +1.67 |
+| soft token, top 1 | **+3.16** (76% of text) | +1.56 |
+| 25-word J-lens mix | −0.36 | +2.48 |
+
+- "About to say France" does nothing; "France was here" works.
+- The conversion is the model's own output distribution pushed back through its input embeddings:
+  `e = Σ p_i E_i`.
+- The soft tokens come from the model's *own* prediction, not from the answer. Its top-1 next word is the country
+  78% of the time.
+- The after-word states work with the least hijack. Those were built from the true country.
+- J-space did not survive as a driver. It may still serve as the observer.
+
+**C1: not a No-Go brake; a slot-timing regulator.**
+- In free writing, zeroing the 10 heads barely changes premature use under LATER (4% → 6%). C1a fails.
+- C1b's test was badly built. A single line fitted over all positions is dominated by positions where the word is
+  irrelevant (slope 0.004), so its "fail" says little.
+- The informative part is the brake profile on the matched text (+ = the heads hold the word down):
+
+| instruction | sentence 1 | 5 before the word | at the word | 5 after |
+|---|---|---|---|---|
+| NOW | **+3.2** | **+4.0** | **−2.6** | −0.2 |
+| LATER | +0.1 | **+2.2** | **−3.1** | −0.2 |
+| NEVER | −0.3 | 0.0 | −0.5 | −0.5 |
+
+- The heads hold the word down wherever it is wanted but does not fit yet: sentence 1 under NOW, where it is
+  overdue, and the last few positions before its slot. They push it up at the slot itself. When it is not wanted
+  (NEVER), they do almost nothing.
+- Classic copy suppression would damp the word most exactly where it is most predicted, at the slot. The sign
+  flip says otherwise.
+- Behaviourally, zeroing them takes NOW's on-time use from 65% to 27%. They mostly *release on time*.
+- The sentence-scale hold (wait until the last sentence) lives somewhere else. Two time scales: these heads place
+  the word within its sentence; something else picks the sentence.
+- NEVER violations rise to 79% with these heads zeroed, but also to 88% with one random set, so that part is not
+  specific to them.
+- All of this is exploratory: the window table was descriptive, not a prediction.
 
 ## Gate 0c (written after Gate 0b; run with `python gate0c.py`)
 
