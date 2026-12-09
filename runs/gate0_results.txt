@@ -1,0 +1,165 @@
+InnerSpeech2 Gate 0 results
+====================================================================================================
+Predictions (written before any run):
+G1 (written Dec 9 2026, before any run). Workspace depths 0.33-0.72 averaged; bootstrap over words.
+  G1a  Timing tilt. X-specific (later-reading minus now-reading) is larger under "later" than under "now":
+       mean > 0, 95% interval above 0.
+  G1b  Intent, not presence. X-specific later-reading is larger under "later" than under "avoid": interval above 0.
+  G1c  Into the preparatory subspace. Inside S, the state change later-minus-now points along the instructed
+       word's own later-direction more than along the other words' (X-specific cosine): interval above 0.
+  Capacity check (not a prediction): at the last forced position the word is more likely next under "now" than
+  under "later" (otherwise the model did not take the instruction in and G1 says little).
+G2 (written Dec 9 2026, before any run). Depth 0.33; bootstrap over word pairs (each pair counted once,
+both orders averaged).
+  G2a  Quiet hold. The prep_S push changes the next-token distribution at p less than half as much as a random
+       push of the same size (median full-vocabulary KL), AND it still raises its word more than the partner at q
+       (specificity at q, interval above 0). Preparation that is quiet now and specific later.
+  G2b  Release by a generic go. With go_mean, the interaction
+           spec(prep_S + go) - spec(prep_S) - spec(go)
+       is above 0 (interval). Reported the same way for go_gain (partly built in, see above) and for the controls
+       later_perp and random_S (random_S has no word to release, so its specificity should stay near 0).
+       Additive preparation (interaction 0, specificity > 0) is reported as preparation without gated release, not
+       as a failure of preparation (Sol).
+  G2c  The release travels through the relay heads. With go_mean, restoring the 8 relay heads at positions after p
+       removes at least 30% of the release spec(prep_S + go) - spec(go), and more than 8 layer-matched random heads
+       (interval of the difference above 0).
+  Descriptive: the flip rate (both members of a pair win when prepared; chance 25%), the hold profile p..q.
+G3 (written Dec 9 2026, before any run). Bootstrap over landmarks of the held-out half.
+  G3   A non-hijacking window exists: at the gamma chosen on the other half (largest progress with keep >= 0.8),
+       progress (own thought minus other thought, change of log p of the correct capital) is >= 0.5 nats with an
+       interval above 0, and keep stays >= 0.8. Holds if true at either site (emb or ws); both are reported.
+  Descriptive: the full curves of keep, uptake, progress and hijack against gamma; the capacity checks (the model
+  answers with the country stated; its own thought contains the country).
+G4 (written Dec 9 2026, before any run). Bootstrap over words.
+  G4a  The goal steers where the relay heads look: their attention from the last 4 positions to the goal word rises
+       more under Always than under Never, beyond layer-matched random heads (interval above 0).
+  G4b  The relay heads deliver part of the goal's effect: patching their outputs at the assistant positions (Never
+       into Always) removes at least 20% of the behaviour gap, and more than layer-matched random heads (interval
+       above 0). Items with gap >= 0.5 nats only.
+  Descriptive: the q / k / v split (where the control enters), the heads that follow the goal most, and the
+  upstream attention blocks and MLPs whose patch moves the relay heads' attention most.
+G5 (written Dec 9 2026, before any run). Depth 0.49; both story families pooled; bootstrap over stories.
+  G5a  A save file works: the full saved state recovers at least 25% of the gap between the floor (lost) and the
+       ceiling (full context), AND it beats the partner's full save (margin difference, interval above 0).
+  G5b  The J-space is enough: the jspace save (25 numbers) recovers at least half of what the full save recovers
+       (point estimate) AND beats the partner's jspace save (interval above 0).
+  Descriptive: later-only and rand25 saves, depth 0.33, each family separately.
+====================================================================================================
+
+##### Qwen3-1.7B
+relay heads: [[18, 12], [17, 6], [15, 8], [10, 6], [24, 2], [14, 4], [16, 5], [19, 6]]
+preparatory subspace S: 256 dims per layer; L9: now-influence 0.001x avg, later 0.99x; L11: now-influence 0.002x avg, later 0.80x; L13: now-influence 0.003x avg, later 0.80x; L15: now-influence 0.006x avg, later 0.78x; L17: now-influence 0.025x avg, later 0.94x; L19: now-influence 0.073x avg, later 1.35x
+
+G1  goal -> timing (natural states, no push)
+    capacity: log p(word next) at the end of the forced text, now - later = +6.875 [+5.945, +7.939]  (now -20.20, later -27.08, avoid -28.33)
+    free writing under 'now': word in sentence 1 70%, first appears after sentence 1 28%, first in the last sentence 2%, absent 2%
+    free writing under 'later': word in sentence 1 2%, first appears after sentence 1 95%, first in the last sentence 78%, absent 3%
+    free writing under 'avoid': word in sentence 1 0%, first appears after sentence 1 32%, first in the last sentence 18%, absent 68%
+    G1a timing tilt (X-specific later-minus-now reading, later vs now instruction): -0.0000 [-0.0002, +0.0002]  -> fails
+    G1b intent vs presence (X-specific later reading, later vs avoid): +0.0017 [+0.0015, +0.0019]  -> HOLDS
+    G1c in S, state change later-now along the word's own later direction (X-specific cosine): -0.0003 [-0.0020, +0.0014]  -> fails
+        same without S (whole space): -0.0046 [-0.0059, -0.0032]
+    share of the later-now state change inside S: 0.189 (avoid-now: 0.182; a random direction: 0.125)
+
+G2  preparation and a content-free go (layer 9, 50 pairs, 24 contexts)
+    leak: median KL at the pushed position (next-token distribution) / mean KL over the 8 hold positions:
+      prep_S       0.1873  /  0.0090
+      later_perp   0.3892  /  0.0159
+      random_S     0.1550  /  0.0110
+      now          0.9852  /  0.0181
+      random_full  0.3029  /  0.0135
+    G2a quiet hold: KL(prep_S) / KL(random) = 0.62 (needs <= 0.5); specificity at q +0.005 [+0.003, +0.007]  -> fails
+    specificity at q (prepared word minus its partner, nats):
+      go_mean                +0.000 [+0.000, +0.000]
+      go_gain                +0.000 [+0.000, +0.000]
+      prep_S                 +0.005 [+0.003, +0.007]
+      later_perp             +0.030 [+0.026, +0.035]
+      random_S               +0.000 [-0.005, +0.005]
+      prep_S+go_mean         +0.006 [+0.004, +0.008]
+      prep_S+go_gain         +0.008 [+0.006, +0.010]
+      later_perp+go_mean     +0.035 [+0.031, +0.040]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+    interaction spec(prep+go) - spec(prep) - spec(go):
+      prep_S+go_mean         +0.002 [-0.001, +0.004]
+      prep_S+go_gain         +0.003 [+0.001, +0.005]
+      later_perp+go_mean     +0.005 [+0.002, +0.008]
+      later_perp+go_gain     +0.005 [+0.002, +0.007]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+      random_S+go_gain       -0.002 [-0.005, +0.001]
+    G2b (go_mean, stricter) -> fails;  go_gain (partly built in) -> above 0
+    flip rate (both words of a pair win when prepared; chance 25%): go_mean 8%, go_gain 0%
+    G2c release spec(prep_S+go_mean) - spec(go_mean) = +0.006 [+0.004, +0.008]; relay heads restored remove 40%, random heads -4%; difference +0.437 [+0.152, +0.711]  -> HOLDS
+
+G3  weak re-entry (36 landmarks)
+    capacity: log p(capital) from the question -5.18, with the country stated -0.25; the model's own thought contains the country in 33% (top-1 next token 78%)
+    site emb: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.99   +0.98   +0.97   +0.97   +0.94   +0.57   +0.04
+      uptake          +0.00   +0.00   +0.00   +0.01   +0.01   +0.15   +0.53
+      progress        +0.02   +0.01   +0.01   -0.00   +0.00   +0.02   -0.09
+      hijack          +0.00   +0.02   +0.02   +0.08   +0.14   +0.96   +1.77
+      held-out half at gamma 0.05: progress +0.01 [-0.03, +0.04], keep 0.98, uptake 0.00, hijack +0.02 [-0.02, +0.06]  -> no window
+    site ws: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.96   +0.91   +0.79   +0.54   +0.25   +0.10   +0.02
+      uptake          +0.00   +0.01   +0.02   +0.06   +0.05   +0.01   +0.01
+      progress        +0.00   +0.01   -0.01   +0.01   +0.00   +0.00   -0.01
+      hijack          +0.04   +0.12   +0.24   +0.44   +0.80   +1.33   +2.87
+      held-out half at gamma 0.05: progress +0.02 [-0.02, +0.06], keep 0.90, uptake 0.02, hijack +0.14 [+0.09, +0.19]  -> no window
+    G3 -> fails
+
+G4  who drives the relay heads (48 words; 48 with a behaviour gap >= 0.5)
+    behaviour gap log p(w) Always - Never: +11.00 [+10.22, +11.83]
+    attention from the last 4 positions to w, Always - Never: relay +0.0018 [+0.0016, +0.0021], random +0.0057 [+0.0047, +0.0067]
+    G4a relay minus random: -0.0038 [-0.0048, -0.0030]  -> fails
+    share of the gap removed by patching (Never -> Always):
+      out            +0.01 [-0.00, +0.03]   (random heads -0.05 [-0.06, -0.04])
+      q              -0.03 [-0.04, -0.02]   (random heads +0.03 [+0.02, +0.04])
+      k              -0.04 [-0.05, -0.02]
+      v              +0.02 [+0.01, +0.04]
+      kv             -0.00 [-0.02, +0.02]
+      all_heads_out  +1.00 [+1.00, +1.00]
+    G4b relay outputs minus random: +0.06 [+0.04, +0.07]  -> fails
+    heads whose attention to w follows the goal most (layer, head, mean delta): L20H8 +0.159, L19H5 +0.135, L19H13 +0.106, L20H15 +0.092, L18H2 +0.081, L20H14 +0.076, L21H1 +0.073, L24H6 +0.068, L25H13 +0.063, L22H7 +0.060
+    upstream components that move the relay heads' goal attention most (share of their delta removed; share of the gap removed): attn13 -2.34/+0.08, mlp13 +2.26/-0.07, attn14 -2.04/-0.07, attn9 +1.78/-0.04, mlp11 -1.49/-0.07, mlp14 -1.20/+0.04, mlp9 -1.19/+0.01, mlp15 -1.09/-0.01, attn12 +0.84/+0.06, mlp7 +0.81/+0.02
+
+G5  the interrupted thought (96 stories; slot ' ...'; save layers [13, 9])
+    all: 88/96 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.17 [+2.79, +3.57], story gone +0.03 [-0.16, +0.23]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.00 [-0.01, +0.00]   +1.00 [+1.00, +1.00]   -0.01 [-0.02, +0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.21 [-4.00, +6.67]   -0.00 [-0.01, +0.01]
+        later   -0.00 [-0.01, +0.00]   +0.71 [-6.50, +5.00]
+        rand25  -0.00 [-0.00, +0.00]   +0.21 [-4.00, +5.50]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.01]
+        jspace  -0.00 [-0.01, +0.00]   -0.13 [-4.33, +3.67]   +0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.22 [-2.60, +3.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.26 [-2.50, +3.33]
+    bind: 47/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +2.74 [+2.37, +3.12], story gone +0.03 [-0.21, +0.26]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.02]
+        jspace  +0.00 [-0.00, +0.01]   +0.37 [-4.00, +5.00]   -0.00 [-0.02, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.50 [-3.50, +6.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.62 [-3.50, +8.00]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.01, +0.03]   +1.00 [+1.00, +1.00]   -0.00 [-0.02, +0.01]
+        jspace  +0.00 [-0.00, +0.01]   +0.14 [-2.00, +2.25]   -0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.43 [-3.05, +3.69]
+        rand25  +0.01 [+0.00, +0.01]   +0.57 [-3.33, +4.08]
+    arith: 41/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.66 [+2.99, +4.35], story gone +0.04 [-0.28, +0.37]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.01 [-0.02, -0.00]   +1.00 [+1.00, +1.00]   -0.02 [-0.04, -0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.27 [-1.00, +0.80]   -0.00 [-0.02, +0.02]
+        later   -0.01 [-0.01, +0.00]   +0.64 [-0.00, +1.67]
+        rand25  -0.00 [-0.01, +0.00]   +0.36 [-1.00, +0.79]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.01, +0.01]   +1.00 [+1.00, +1.00]   +0.01 [-0.02, +0.03]
+        jspace  -0.00 [-0.01, +0.00]   -3.00 [-1048575.00, +8.00]   +0.01 [-0.02, +0.03]
+        later   -0.00 [-0.01, +0.00]   -2.00 [-895658.06, +6.00]
+        rand25  -0.00 [-0.01, +0.00]   -3.00 [-1398100.33, +7.00]
+    G5a (a save file works) -> fails;  G5b (25 J-space numbers are enough) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: G1a fails, G1b holds, G1c fails, G2a fails, G2b fails, G2b_go_gain holds, G2c holds, G3 fails, G4a fails, G4b fails, G5a fails, G5b fails
