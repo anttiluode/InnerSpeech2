@@ -2,7 +2,7 @@
 
 **Status (Dec 9 2026):**
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
-- **Gate 0b is written and CPU-tested, not yet run:** `python gate0b.py`.
+- **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -44,6 +44,52 @@ Claude's weak spots in Gate 0:
 - G5's slot was one foreign vector that the question never points at.
 - G3's thought (top-25 readout) contained the country only 33% of the time, although the country was the top-1
   next token 78% of the time.
+
+## Gate 0b results (Qwen3-1.7B, Dec 9)
+
+Verdicts: B1a fails, B1b fails, B1c **holds**, B1d fails, B2a **holds**, B2b fails, B2c fails, B3a fails, B3b
+fails. Full numbers are in `runs/gate0b_results.txt`.
+
+**B1: mlp18 replicates; the "goal heads" are not goal executors (they push the word *down*).**
+- On held-out words, patching mlp18 (Never into Always) removes **43% [35, 54]** of the gap (Neon's finding holds).
+  mlp16, mlp17 and mlp21 remove 14–16% each, attn21 18%, and the control MLPs about 0.
+- mlp18 removes only 1% of the attention change of the goal heads above it. It is not the hand on their queries;
+  its effect reaches the output some other way.
+- attn21 *does* move the goal heads above it (34%).
+- The 10 heads whose attention to the word rises most under "Always" are not executors. Patching their outputs
+  from the Never run makes the word *more* likely: −78% of the gap, about +8.7 nats. In the Always run they
+  **suppress** the word they are looking at.
+- Two readings fit:
+  - copy-suppression heads, known in late layers (McDougall et al. 2023), damping a word the model is about to
+    predict;
+  - a "not yet" brake: at "The last word of my note is" the next token is probably the opening quote, and the
+    word only comes after it.
+- Sol's NOW / LATER / NEVER test across generated positions separates the two readings.
+- Their own query patch removes 34% of their attention change: what they look at is set partly by the present.
+- Phrasing 2 is uninformative. Its gap is 23.6 nats and the word is near-certain under Always, so a partial
+  patch barely moves log p. Every share there is about 0. The log-probability measure saturates; a logit
+  difference would not.
+
+**B2: only text works in the silent slot.**
+- The country as tokens in the slot: own minus other **+4.16 nats** at volume 1, growing with volume (+5.5 at 2).
+  The route works (Sol's positive control).
+- The model's own whole thought state written into the slot: about 0 (−0.03).
+- The 25-word J-space mix: +0.87 progress, but **not specific**. Another landmark's mix helps as much or more
+  (−0.36), and hijack is +2.5.
+- The likely reason, here and in G3 and G5: the state at the end of "is located in the country of" is an
+  *about-to-say-France* state. What later positions need to read is a *France-was-here* state. Text does that
+  conversion (sample the word, embed it). The state does not convert itself. In brain terms this is what an
+  efference copy does: it turns a motor command into its predicted sensory form before feeding it back.
+
+**B3: the save file is content-addressed.**
+- With every story position kept, the answer margin is +3.15 (88/96 correct); with only the first position,
+  +0.06.
+- Selected *before* the question is known (attention at the story's end, J-space, recency), even 8 of ~26
+  positions recover about 0%. At 16 positions, random selection (35%) beats attention (22%) and J-space (16%).
+- J-space selection is worse than random for the sums (−0.13 nats at k = 4).
+- Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
+- So which positions matter is cheap to find once the question is known, and close to impossible before.
+  Memory is read by the question, not packed at save time.
 
 ## Gate 0b (written after Gate 0; run with `python gate0b.py`)
 
