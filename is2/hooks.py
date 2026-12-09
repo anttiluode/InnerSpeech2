@@ -279,3 +279,45 @@ def greedy(model, X, steps):
         past, nxt = out.past_key_values, out.logits[:, -1].argmax(-1)
         toks.append(nxt)
     return torch.stack(toks, 1)
+
+
+@contextlib.contextmanager
+def scale_proj(model, which, positions, factor, layers=None):
+    """Multiply the whole q / k / v projection output at the given positions by factor, in every layer (or the
+    given layers). With 'v' this is a volume knob on those positions: how loudly they speak to every later
+    position, without changing where anyone looks."""
+    ps0 = _pos_list(positions)
+    ls = range(len(parts(model)[1])) if layers is None else layers
+    hks = []
+    for m in ls:
+        def hook(mod, i, o):
+            ps = [p for p in ps0 if p < o.shape[1]]
+            if not ps:
+                return o
+            o = o.clone()
+            o[:, ps] *= factor
+            return o
+        hks.append(_proj(model, m, which).register_forward_hook(hook))
+    try:
+        yield
+    finally:
+        for h in hks:
+            h.remove()
+
+
+@torch.no_grad()
+def continue_after(model, first_ids, rest_ids, keep_mask=None, positions=None):
+    """Read first_ids with full attention (its cache is built normally), then read rest_ids on top of that cache
+    with some of first_ids' positions hidden from every later token (keep_mask: list of 0/1 over first_ids).
+    Returns log-probs at the given positions of rest_ids (default: the last). This is "the story was read in
+    full, then part of its cache was dropped"."""
+    dev = model.device
+    X1 = torch.tensor([first_ids], device=dev)
+    out = model(input_ids=X1, use_cache=True)
+    past = out.past_key_values
+    km = [1] * len(first_ids) if keep_mask is None else list(keep_mask)
+    mask = torch.tensor([km + [1] * len(rest_ids)], device=dev)
+    X2 = torch.tensor([rest_ids], device=dev)
+    lg = model(input_ids=X2, past_key_values=past, attention_mask=mask, use_cache=True).logits
+    ps = [len(rest_ids) - 1] if positions is None else positions
+    return torch.log_softmax(lg[0, ps].float(), -1)

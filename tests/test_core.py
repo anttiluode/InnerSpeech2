@@ -121,3 +121,40 @@ assert all(np.isfinite(r[f"patch_{k}"][0]) for k in ("out", "q", "k", "v", "kv")
 print(f"6. G4 patches run; all heads' outputs at the assistant positions remove {r['patch_all_heads_out'][0]:.6f} "
       f"of the gap (must be 1): ok")
 print("all core checks passed")
+
+# 7. the cache-thinning continuation: all positions kept = one ordinary forward pass; a masked position is really
+#    invisible (masking the story's last position, which no other story position reads, makes its token irrelevant)
+with torch.no_grad():
+    S = X[0, :20].tolist()
+    rest = X[0, 20:].tolist()
+    full = torch.log_softmax(logits(X[:1])[0, -1].float(), -1)
+    assert torch.allclose(H.continue_after(model, S, rest)[0], full, atol=1e-8)
+    S2 = S[:-1] + [(S[-1] + 7) % 640]
+    km = [1] * 19 + [0]
+    a1, a2 = H.continue_after(model, S, rest, km)[0], H.continue_after(model, S2, rest, km)[0]
+    assert torch.allclose(a1, a2, atol=1e-8) and not torch.allclose(a1, full, atol=1e-6)
+    km2 = [1] * 9 + [0] + [1] * 10
+    S3 = S[:9] + [(S[9] + 7) % 640] + S[10:]
+    assert not torch.allclose(H.continue_after(model, S, rest, km2)[0], H.continue_after(model, S3, rest, km2)[0])
+print("7. cache thinning: everything kept = a normal pass; a masked position's own token no longer matters: ok")
+
+# 8. the volume knob: 1 changes nothing, 0 changes what later positions hear
+with torch.no_grad():
+    with H.scale_proj(model, "v", [12], 1.0):
+        assert torch.allclose(logits(X), l0, atol=1e-12)
+    with H.scale_proj(model, "v", [12], 0.0):
+        l8 = logits(X)
+    assert torch.allclose(l8[:, :12], l0[:, :12], atol=1e-12) and not torch.allclose(l8[:, 12:], l0[:, 12:])
+print("8. volume knob: v = 1 no change; v = 0 changes only positions from 12 on: ok")
+
+# 9. the B1 patch branch, forced on
+import is2.b1_goal_circuit as B1  # noqa: E402
+B1.GAP_MIN = -1e9
+a = SimpleNamespace(b1_words=8)
+C = SimpleNamespace(model=model, tok=tok, dev="cpu", a=a, say=lambda s: None, relay=relay)
+r = B1.run(C)
+p = r["phrasing1"]
+assert p["n_kept"] == p["n"] > 0 and all(np.isfinite(p[k][0]) for k in ("out", "q", "k", "v", "kv", "random_out"))
+assert np.isfinite(p["components"]["mlp6"]["gap"][0])
+print(f"9. B1 patches run on {p['n_kept']} words in both phrasings: ok")
+print("all core checks passed (1-9)")

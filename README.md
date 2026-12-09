@@ -1,8 +1,84 @@
 # InnerSpeech2: AI gang + biobrain
 
-**Status (Dec 9 2026): Gate 0 is written and tested on CPU, not yet run on a real model.** Nothing is built yet.
-Five measurements on a frozen Qwen3-1.7B come first, and their numbers decide what gets built. All predictions
-below were written into the code before any run.
+**Status (Dec 9 2026):**
+- **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
+- **Gate 0b is written and CPU-tested, not yet run:** `python gate0b.py`.
+- Nothing is built yet. All predictions were written into the code before each run.
+
+## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
+
+The model does everything we asked for when you look at its behaviour:
+- told "only in your last sentence", it put the word in the last sentence 78% of the time (in the first sentence
+  2%);
+- Always vs Never changes log p(word) by 11 nats;
+- 88 of 96 interrupted stories are answered correctly when the story stays in context.
+
+But almost none of it shows up as a held state:
+
+| test | result |
+|---|---|
+| G1a / G1c: the instruction moves states toward the word's later-direction, into S | **no** (tilt 0.0000, S alignment 0) |
+| G1b: later-intent vs don't-use | holds, but tiny (cosine +0.0017) |
+| G2a: S pushes are quiet now, specific later | quieter than random (KL 0.62×) but not 0.5×; specific by +0.005 nats only |
+| G2b: a generic go releases the held word | no for S (later⊥ shows a small +0.005 superadditivity) |
+| G2c: the release goes through the 8 relay heads | **holds**: 40% removed vs −4% for random heads |
+| G3: weak feedback into the current position | **no window**: it never helps, it gets *said* (hijack up to +1.8 nats) |
+| G4: the 8 relay heads carry the goal | **no**: patching them removes 1% of the 11-nat gap; all heads remove 100% |
+| G5: one saved vector resumes the story | **no**: ~0% recovered, even with the whole 2048-number state |
+
+What it means:
+1. **Holding is free.** The goal and the story stay in the KV cache and are fetched when needed, so a gate, a
+   cost and a save file belong at the level of the cache, not of one residual vector.
+2. **Feedback must enter as a position.** Writing the country as text takes log p(capital) from −5.18 to −0.25;
+   adding the thought onto the current position does nothing.
+3. **Carrying and controlling are different jobs.**
+   - The 8 relay heads carry *pushed* content forward (G2c).
+   - A different, late group of heads follows the goal (G4: L20H8, L19H5, L19H13, L20H15, L18H2 …).
+   - Neon caught what Claude had dismissed in G4's upstream table: patching **mlp18** removed 39% of the gap
+     (attn21 17%, mlp16 and mlp17 15% each).
+4. **Linear is not live.** By the averaged Jacobian, S has ~1000× less immediate influence than an average
+   direction; on live text it leaks 62% as much as a random push (Sol's and Neon's warning).
+
+Claude's weak spots in Gate 0:
+- G1 read only the first 8 forced tokens.
+- G5's slot was one foreign vector that the question never points at.
+- G3's thought (top-25 readout) contained the country only 33% of the time, although the country was the top-1
+  next token 78% of the time.
+
+## Gate 0b (written after Gate 0; run with `python gate0b.py`)
+
+- **B1, the goal circuit** (`is2/b1_goal_circuit.py`):
+  - The 10 goal heads are ranked on half the words; everything is measured on the other half, in G4's phrasing
+    and in a new one.
+  - Prediction: patching their outputs removes ≥ 30% of the gap, more than random heads, in both phrasings.
+  - The query / key / value split says where the control enters.
+  - Neon's addition: mlp18 replicates (≥ 20% of the gap), and its patch removes ≥ 30% of the attention change of
+    the goal heads above it. If so, it is the hand on their queries.
+  - mlp12, mlp16, mlp17, mlp21 and attn21 are measured too, with mlp6 and mlp24 as controls.
+- **B2, feedback as a position** (`is2/b2_silent_slot.py`):
+  - The layout is "Thought: [slot] The capital city of the country where the {landmark} stands is".
+  - The slot's loudness is a volume knob: its value vectors are multiplied by 0–2 in every layer, so where
+    everyone looks stays the same.
+  - The slot holds one of:
+    - the country as text (Sol's positive control: ≥ 1 nat and beats another landmark's country);
+    - the model's whole thought state (d numbers);
+    - the 25-word J-space mix.
+  - Each is compared against another landmark's version.
+- **B3, the save file is the cache** (`is2/b3_cache_thin.py`):
+  - The story is read in full, then only k of its positions stay visible to the distractor and the question.
+  - Positions are chosen by:
+    - attention at the end of the story;
+    - J-space overlap with what is held at the end;
+    - recency;
+    - random;
+    - the question's own attention (an oracle ceiling).
+  - Predictions: 8 positions chosen at the story's end recover ≥ 50%, and J-space beats random at k = 4.
+
+The CPU tests now also check (`tests/test_core.py`, items 7–9):
+- keeping every cache position equals an ordinary pass;
+- a masked position's own token no longer matters;
+- volume 1 changes nothing and volume 0 only changes positions after the slot;
+- B1's patches run.
 
 Follows [InnerSpeech](https://github.com/anttiluode/InnerSpeech) (the paper on "now" and "later" directions)
 and [OffsetResolvedJspaceLens](https://github.com/anttiluode/OffsetResolvedJspaceLens) (the experiments). It
@@ -44,6 +120,8 @@ WikiText is downloaded for G2 as before. Not timed yet; the estimate is well und
 - Live log: `runs/gate0_log.txt`
 
 The first lines of the log ("preflight") show how the tokenizer split the words the tests rely on.
+
+Gate 0b runs the same way: `python gate0b.py`. Results go to `runs/gate0b_results.txt`.
 
 Other options: `--models Qwen/Qwen3-1.7B,HuggingFaceTB/SmolLM2-1.7B,allenai/OLMo-2-0425-1B` (the base models have
 no chat template; a plain frame is used, so G1 and G4 are weaker there), `--tests g2,g5`, and `--smoke` (a tiny
@@ -168,7 +246,7 @@ Every story has a partner with a different answer, so the wrong save file is the
 - **G5a** The whole saved state recovers at least 25% of the gap and beats the partner's save.
 - **G5b** The 25-number J-space save recovers at least half of what the whole save does and beats the partner's.
 
-## What the numbers would decide
+## What the numbers would decide (written before Gate 0)
 
 | result | build consequence |
 |---|---|
@@ -212,10 +290,12 @@ disease atlas as its acceptance test.
 
 - Antti Luode: the weighting as a precursor of choice; diseases as a map of the parts; the weak self-prompt;
   writing as the loop; the frame; fatigue as the start of cycles; the regeneration accident as a demonstration.
-- Sol (ChatGPT): the trade-off R instead of an exact null space; additive preparation still counts; the frame
+- Sol (ChatGPT): the trade-off R instead of an exact null space; positive controls before optimising feedback;
+  progressively larger save files; additive preparation still counts; the frame
   hierarchy; the interrupted-thought test; change / retention / progress; fatigue is not completion.
 - Neon (Gemini): the full-vocabulary KL check; cross-word specificity; the Gate 0 brief; the basal ganglia and theta
-  rollout picture.
+  rollout picture; reading mlp18 out of G4's upstream table; patching mlp18 against the goal heads; cache
+  thinning.
 - Claude (Opus 5.5): the preparatory subspace, the code and tests.
 
 Built on:
