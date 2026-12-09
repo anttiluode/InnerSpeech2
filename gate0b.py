@@ -102,6 +102,7 @@ def main(tests=None, name="gate0b", title="InnerSpeech2 Gate 0b results", when="
     ap.add_argument("--models", default="Qwen/Qwen3-1.7B")
     ap.add_argument("--tests", default=",".join(tests))
     ap.add_argument("--c1_words", type=int, default=48)
+    ap.add_argument("--gate1_items", type=int, default=0, help="0 = all 84")
     ap.add_argument("--orl", default=os.path.join("..", "OffsetResolvedJspaceLens"))
     ap.add_argument("--runs", default="runs")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -118,6 +119,7 @@ def main(tests=None, name="gate0b", title="InnerSpeech2 Gate 0b results", when="
         a.runs = os.path.join(a.runs, "smoke")
         a.device, a.dtype = "cpu", "float32"
         a.b1_words, a.g5_items, a.readout_words, a.c1_words = 8, 4, 400, 4
+        a.gate1_items = a.gate1_items or 0
     os.makedirs(a.runs, exist_ok=True)
     live = os.path.join(a.runs, f"{name}_log.txt")
 

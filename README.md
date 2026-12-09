@@ -4,6 +4,7 @@
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
 - **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
+- **Gate 1, the first closed loop, is written and CPU-tested, not yet run:** `python gate1.py`.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -91,6 +92,40 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Gate 1: the first closed loop (`gate1.py`, `is2/gate1_loop.py`)
+
+The model gets only the question: no helper prompt, no intermediate, no hint. It opens its own thought mode
+(`<think>`), runs k silent ticks, closes the thought and answers. A tick appends one position whose input is the
+model's own next-word distribution turned back into an input (C2's efference copy), so each tick hears all the
+earlier ones.
+
+Tick inputs (same number of positions in every condition):
+- **soft_top10** and **soft_full**: the wire;
+- **hard**: the top word, i.e. ordinary thinking out loud;
+- **neutral**: a repeated pause token, extra compute with no content (Sol);
+- **repeat1**: the first soft tick repeated, the echo chamber (Neon).
+
+k = 0, 1, 2, 4, 8, and 32 as a descriptive extra.
+
+Tasks:
+- 36 two-hop landmark questions ("capital of the country where the Eiffel Tower stands");
+- 48 three-step sums ("(A + B) * C + D", "(A * B) - C + D").
+
+Measured:
+- log p of the whole answer, exact answers, and the entropy of the first answer token;
+- flips against k = 0 (wrong → right vs right → wrong);
+- the J-space observer at every tick: how much the top 25 moves, what stays from tick 1, whether the bridge
+  country, the first intermediate or the answer surfaces, and whether question words (anchors) persist more than
+  the rest.
+
+Predictions:
+- **L1:** on landmarks, 2 soft ticks beat 2 neutral ticks.
+- **L2:** on sums, 8 soft ticks beat 8 neutral and 8 echo ticks, with more wrong → right than right → wrong.
+- **L3:** the bridge country surfaces in J-space at ticks 1–2 more often with soft ticks than with neutral ones.
+
+A known limit: in its thought mode the small model usually starts with a preamble ("Okay, let's see…"), so the
+first hard ticks may carry little. That is why k = 32 is reported.
 
 ## Gate 0c results (Qwen3-1.7B, Dec 9)
 
