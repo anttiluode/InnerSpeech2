@@ -1,0 +1,147 @@
+
+===== gate0b.py 2026-12-09 11:15  
+
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B
+  preflight: chat template yes; assistant turn opens with '|im_start|>assistant\n<think>\n\n</think>\n\n'
+  preflight: 78 of 85 concrete nouns are one token (G1, G4); G4 switch (' Always', ' Never'); G5 slot ' ...'
+  preflight: answers ' 5' -> lead [' '] first '5'; ' red' -> lead [] first ' red'; ' Paris' -> lead [] first ' Paris'; ' Kuala Lumpur' -> lead [] first ' Kuala'
+[Qwen3-1.7B] b1 ...
+  B1: goal heads from half A (39 words): [(20, 8), (19, 5), (19, 13), (20, 15), (20, 14), (18, 2), (21, 1), (24, 6), (25, 13), (22, 7)]
+    B1 phrasing 1: word 8/39
+    B1 phrasing 1: word 16/39
+    B1 phrasing 1: word 24/39
+    B1 phrasing 1: word 32/39
+    B1 phrasing 2: word 8/39
+    B1 phrasing 2: word 16/39
+    B1 phrasing 2: word 24/39
+    B1 phrasing 2: word 32/39
+[Qwen3-1.7B] b1 done in 2.7 min
+[Qwen3-1.7B] b2 ...
+  B2: 36 landmarks, slot ' ...', thought state at layer 13
+    B2 landmark 9/36
+    B2 landmark 18/36
+    B2 landmark 27/36
+    B2 landmark 36/36
+[Qwen3-1.7B] b2 done in 1.5 min
+[Qwen3-1.7B] b3 ...
+  B3: 96 stories
+    B3 story 16/96
+    B3 story 32/96
+    B3 story 48/96
+    B3 story 64/96
+    B3 story 80/96
+    B3 story 96/96
+[Qwen3-1.7B] b3 done in 7.8 min
+InnerSpeech2 Gate 0b results
+====================================================================================================
+Predictions (written after Gate 0, before this run):
+B1 (written Dec 9 2026 after Gate 0, before this run). Goal heads ranked on half A of the words in
+phrasing 1; every number below is on half B; bootstrap over words.
+  B1a  The goal heads carry the goal: patching their outputs (Never into Always) removes at least 30% of the gap in
+       phrasing 1, and more than layer-matched random heads (interval of the difference above 0).
+  B1b  The same holds in phrasing 2 (other wording, other reading text).
+  B1c  mlp18 replicates (Neon): patching it removes at least 20% of the gap in phrasing 1, interval above 0.
+  B1d  mlp18 is a hand on the goal heads: its patch removes at least 30% of the attention change (Always minus Never)
+       of the goal heads above layer 18, in phrasing 1.
+  Descriptive: the q / k / v split for the goal heads; every component's two shares in both phrasings.
+B2 (written Dec 9 2026 after Gate 0, before this run). Volume 1 unless said; bootstrap over landmarks.
+  B2a  Positive control: the country as text in the slot raises log p(capital) by at least 1 nat over the baseline,
+       and own beats other (interval above 0). (The route works when the information is intact.)
+  B2b  The whole thought as a silent position: the state slot, own minus other, interval above 0.
+  B2c  The 25-word J-space thought as a silent position: the jmix slot, own minus other, interval above 0.
+  Descriptive: the volume curves of progress, hijack and keep for every kind; whether some volume gives progress
+  with hijack near zero.
+B3 (written Dec 9 2026 after Gate 0, before this run). Both story families pooled; bootstrap over stories.
+  B3a  A small save file exists: keeping 8 story positions chosen by attention at the end of the story (attn_end)
+       recovers at least half of the margin (point estimate) with an interval above 0.
+  B3b  J-space knows what matters: at k = 4, jspace selection beats random selection (margin difference, interval
+       above 0).
+  Descriptive: every method's recovery curve, the smallest k that reaches 50% and 80%, each family separately.
+====================================================================================================
+
+##### Qwen3-1.7B
+
+B1  the goal circuit
+    goal heads (ranked on half A, phrasing 1): L20H8 +0.142, L19H5 +0.131, L19H13 +0.103, L20H15 +0.097, L20H14 +0.080, L18H2 +0.079, L21H1 +0.077, L24H6 +0.073, L25H13 +0.064, L22H7 +0.064
+    phrasing1 (half B): 39 words, 39 with gap >= 0.5; gap +11.13 [+10.20, +11.98]; goal heads' attention change +0.912 [+0.859, +0.971]
+      share of the gap removed: goal heads out -0.78 [-1.20, -0.53]  q -0.70 [-1.05, -0.49]  k -0.29 [-0.43, -0.20]  v -0.39 [-0.57, -0.29]  k+v -0.64 [-0.95, -0.45]
+      controls: random heads out -0.06 [-0.08, -0.04], q -0.04 [-0.06, -0.03]; relay heads out -0.00 [-0.03, +0.02]; goal minus random (out) -0.73 [-1.12, -0.49]
+      the goal heads' query patch removes +0.34 [+0.31, +0.38] of their own attention change
+      components (share of the gap removed / share of the downstream goal heads' attention change removed):
+        mlp12   +0.10 [+0.08, +0.12]   -0.03 [-0.04, -0.02]
+        mlp16   +0.14 [+0.11, +0.16]   -0.11 [-0.13, -0.10]
+        mlp17   +0.16 [+0.13, +0.20]   -0.01 [-0.03, +0.00]
+        mlp18   +0.43 [+0.35, +0.54]   +0.01 [+0.00, +0.02]
+        mlp21   +0.15 [+0.13, +0.18]   +0.03 [+0.00, +0.05]
+        attn21  +0.18 [+0.16, +0.20]   +0.34 [+0.31, +0.36]
+        mlp6    -0.02 [-0.03, -0.01]   -0.02 [-0.03, -0.02]
+        mlp24   -0.03 [-0.05, -0.02]   -0.13 [-0.15, -0.11]
+    phrasing2 (half B): 39 words, 39 with gap >= 0.5; gap +23.58 [+22.18, +25.06]; goal heads' attention change +1.812 [+1.683, +1.940]
+      share of the gap removed: goal heads out +0.00 [-0.00, +0.00]  q +0.00 [-0.00, +0.00]  k -0.00 [-0.00, -0.00]  v -0.00 [-0.00, -0.00]  k+v -0.00 [-0.00, -0.00]
+      controls: random heads out +0.00 [+0.00, +0.00], q +0.00 [+0.00, +0.00]; relay heads out +0.01 [+0.00, +0.01]; goal minus random (out) -0.00 [-0.00, +0.00]
+      the goal heads' query patch removes +1.00 [+0.99, +1.00] of their own attention change
+      components (share of the gap removed / share of the downstream goal heads' attention change removed):
+        mlp12   +0.00 [-0.00, +0.00]   -0.00 [-0.01, +0.00]
+        mlp16   +0.04 [+0.01, +0.07]   +0.01 [-0.01, +0.02]
+        mlp17   +0.02 [+0.00, +0.05]   -0.12 [-0.15, -0.10]
+        mlp18   +0.10 [+0.07, +0.14]   +0.02 [-0.00, +0.04]
+        mlp21   +0.04 [+0.03, +0.06]   +0.17 [+0.16, +0.18]
+        attn21  +0.00 [+0.00, +0.00]   +0.32 [+0.29, +0.35]
+        mlp6    -0.00 [-0.00, -0.00]   -0.01 [-0.01, -0.00]
+        mlp24   -0.00 [-0.00, +0.00]   -0.01 [-0.04, +0.02]
+    B1a fails; B1b fails; B1c HOLDS; B1d fails
+
+B2  feedback as a position (36 landmarks; thought state from layer 13)
+    volume:                  0.00    0.25    0.50    1.00    2.00
+    none   progress         -0.70   -0.46   -0.43   +0.00   +0.31
+    text   progress         -0.68   -0.48   +1.45   +1.81   +1.20
+    text   own - other      +0.11   +0.28   +2.08   +4.16   +5.50
+    text   hijack           +0.89   +1.30   +1.77   +1.79   +1.36
+    text   keep             +0.83   +0.82   +0.67   +0.56   +0.49
+    text   at volume 1: progress +1.81 [+1.05, +2.67], own - other +4.16 [+3.19, +5.15]
+    state  progress         -0.65   -0.42   -0.41   -0.41   -0.22
+    state  own - other      +0.00   -0.00   -0.03   -0.03   -0.03
+    state  hijack           +1.04   +1.14   +0.87   +0.64   +1.46
+    state  keep             +0.85   +0.85   +0.88   +1.00   +0.85
+    state  at volume 1: progress -0.41 [-0.66, -0.14], own - other -0.03 [-0.09, +0.04]
+    jmix   progress         -0.97   -0.42   +0.58   +0.87   -0.70
+    jmix   own - other      -0.00   +0.03   -0.11   -0.36   +0.24
+    jmix   hijack           +0.75   +1.66   +1.97   +2.48   +2.75
+    jmix   keep             +0.84   +0.79   +0.70   +0.59   +0.58
+    jmix   at volume 1: progress +0.87 [+0.36, +1.37], own - other -0.36 [-0.72, -0.04]
+    B2a (text, positive control) HOLDS; B2b (whole state) fails; B2c (25-word J-space) fails
+
+B3  the save file is the cache (96 stories)
+    all: 88/96 correct with the whole cache kept
+      margin: everything kept +3.15 [+2.77, +3.56], only the first position +0.06 [-0.12, +0.25]; stories are 26 tokens
+      share of the margin recovered, k =     1      2      4      8     16
+        attn_end                 -0.00  +0.01  -0.00  +0.02  +0.22    50% at k=None, 80% at k=None
+        jspace                   -0.00  -0.00  -0.02  -0.01  +0.16    50% at k=None, 80% at k=None
+        recency                  -0.00  -0.01  -0.03  -0.02  +0.03    50% at k=None, 80% at k=None
+        random                   +0.01  +0.02  +0.04  +0.01  +0.35    50% at k=None, 80% at k=None
+        oracle                   +0.17  +0.38  +0.24  +0.36  +1.01    50% at k=16, 80% at k=16
+      jspace minus random at k=4 (margin, nats): -0.17 [-0.38, +0.04]
+    bind: 47/48 correct with the whole cache kept
+      margin: everything kept +2.74 [+2.36, +3.13], only the first position +0.08 [-0.13, +0.28]; stories are 24 tokens
+      share of the margin recovered, k =     1      2      4      8     16
+        attn_end                 -0.00  +0.00  -0.03  -0.03  +0.34    50% at k=None, 80% at k=None
+        jspace                   -0.00  -0.00  -0.04  -0.01  +0.23    50% at k=None, 80% at k=None
+        recency                  -0.00  -0.02  -0.07  -0.06  +0.05    50% at k=None, 80% at k=None
+        random                   +0.01  +0.04  +0.05  -0.02  +0.35    50% at k=None, 80% at k=None
+        oracle                   +0.36  +0.76  +0.30  +0.25  +0.99    50% at k=2, 80% at k=16
+      jspace minus random at k=4 (margin, nats): -0.22 [-0.58, +0.16]
+    arith: 41/48 correct with the whole cache kept
+      margin: everything kept +3.61 [+2.96, +4.31], only the first position +0.04 [-0.27, +0.36]; stories are 28 tokens
+      share of the margin recovered, k =     1      2      4      8     16
+        attn_end                 -0.00  +0.01  +0.02  +0.06  +0.12    50% at k=None, 80% at k=None
+        jspace                   -0.00  -0.00  -0.01  -0.01  +0.09    50% at k=None, 80% at k=None
+        recency                  -0.00  -0.00  +0.01  +0.01  +0.02    50% at k=None, 80% at k=None
+        random                   +0.01  +0.00  +0.03  +0.04  +0.35    50% at k=None, 80% at k=None
+        oracle                   +0.01  +0.06  +0.20  +0.45  +1.02    50% at k=16, 80% at k=16
+      jspace minus random at k=4 (margin, nats): -0.13 [-0.22, -0.03]
+    B3a (8 positions chosen at the end of the story are enough) -> fails;  B3b (J-space beats random) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: B1a fails, B1b fails, B1c holds, B1d fails, B2a holds, B2b fails, B2c fails, B3a fails, B3b fails
+wrote runs\gate0b_results.txt

@@ -2535,6 +2535,374 @@ FILE: runs\gate0_log.txt
     G2 context 19/24
     G2 context 20/24
     G2 context 21/24
+    G2 context 22/24
+    G2 context 23/24
+    G2 context 24/24
+[Qwen3-1.7B] g2 done in 10.0 min
+[Qwen3-1.7B] g3 ...
+  G3: 36 landmarks, readout depth layer 13, sites: embedding, layer 9
+    G3 landmark 10/36
+    G3 landmark 20/36
+    G3 landmark 30/36
+    G3 landmark 36/36
+[Qwen3-1.7B] g3 done in 0.3 min
+[Qwen3-1.7B] g4 ...
+  G4: 48 words, switch (' Always', ' Never'), relay heads [(18, 12), (17, 6), (15, 8), (10, 6), (24, 2), (14, 4), (16, 5), (19, 6)]
+    G4 word 5/48 (5 with gap >= 0.5)
+    G4 word 10/48 (10 with gap >= 0.5)
+    G4 word 15/48 (15 with gap >= 0.5)
+    G4 word 20/48 (20 with gap >= 0.5)
+    G4 word 25/48 (25 with gap >= 0.5)
+    G4 word 30/48 (30 with gap >= 0.5)
+    G4 word 35/48 (35 with gap >= 0.5)
+    G4 word 40/48 (40 with gap >= 0.5)
+    G4 word 45/48 (45 with gap >= 0.5)
+[Qwen3-1.7B] g4 done in 4.0 min
+[Qwen3-1.7B] g5 ...
+  G5: 96 stories, save layers [13, 9], slot ' ...'
+    G5 story 16/96
+    G5 story 32/96
+    G5 story 48/96
+    G5 story 64/96
+    G5 story 80/96
+    G5 story 96/96
+[Qwen3-1.7B] g5 done in 1.5 min
+InnerSpeech2 Gate 0 results
+====================================================================================================
+Predictions (written before any run):
+G1 (written Dec 9 2026, before any run). Workspace depths 0.33-0.72 averaged; bootstrap over words.
+  G1a  Timing tilt. X-specific (later-reading minus now-reading) is larger under "later" than under "now":
+       mean > 0, 95% interval above 0.
+  G1b  Intent, not presence. X-specific later-reading is larger under "later" than under "avoid": interval above 0.
+  G1c  Into the preparatory subspace. Inside S, the state change later-minus-now points along the instructed
+       word's own later-direction more than along the other words' (X-specific cosine): interval above 0.
+  Capacity check (not a prediction): at the last forced position the word is more likely next under "now" than
+  under "later" (otherwise the model did not take the instruction in and G1 says little).
+G2 (written Dec 9 2026, before any run). Depth 0.33; bootstrap over word pairs (each pair counted once,
+both orders averaged).
+  G2a  Quiet hold. The prep_S push changes the next-token distribution at p less than half as much as a random
+       push of the same size (median full-vocabulary KL), AND it still raises its word more than the partner at q
+       (specificity at q, interval above 0). Preparation that is quiet now and specific later.
+  G2b  Release by a generic go. With go_mean, the interaction
+           spec(prep_S + go) - spec(prep_S) - spec(go)
+       is above 0 (interval). Reported the same way for go_gain (partly built in, see above) and for the controls
+       later_perp and random_S (random_S has no word to release, so its specificity should stay near 0).
+       Additive preparation (interaction 0, specificity > 0) is reported as preparation without gated release, not
+       as a failure of preparation (Sol).
+  G2c  The release travels through the relay heads. With go_mean, restoring the 8 relay heads at positions after p
+       removes at least 30% of the release spec(prep_S + go) - spec(go), and more than 8 layer-matched random heads
+       (interval of the difference above 0).
+  Descriptive: the flip rate (both members of a pair win when prepared; chance 25%), the hold profile p..q.
+G3 (written Dec 9 2026, before any run). Bootstrap over landmarks of the held-out half.
+  G3   A non-hijacking window exists: at the gamma chosen on the other half (largest progress with keep >= 0.8),
+       progress (own thought minus other thought, change of log p of the correct capital) is >= 0.5 nats with an
+       interval above 0, and keep stays >= 0.8. Holds if true at either site (emb or ws); both are reported.
+  Descriptive: the full curves of keep, uptake, progress and hijack against gamma; the capacity checks (the model
+  answers with the country stated; its own thought contains the country).
+G4 (written Dec 9 2026, before any run). Bootstrap over words.
+  G4a  The goal steers where the relay heads look: their attention from the last 4 positions to the goal word rises
+       more under Always than under Never, beyond layer-matched random heads (interval above 0).
+  G4b  The relay heads deliver part of the goal's effect: patching their outputs at the assistant positions (Never
+       into Always) removes at least 20% of the behaviour gap, and more than layer-matched random heads (interval
+       above 0). Items with gap >= 0.5 nats only.
+  Descriptive: the q / k / v split (where the control enters), the heads that follow the goal most, and the
+  upstream attention blocks and MLPs whose patch moves the relay heads' attention most.
+G5 (written Dec 9 2026, before any run). Depth 0.49; both story families pooled; bootstrap over stories.
+  G5a  A save file works: the full saved state recovers at least 25% of the gap between the floor (lost) and the
+       ceiling (full context), AND it beats the partner's full save (margin difference, interval above 0).
+  G5b  The J-space is enough: the jspace save (25 numbers) recovers at least half of what the full save recovers
+       (point estimate) AND beats the partner's jspace save (interval above 0).
+  Descriptive: later-only and rand25 saves, depth 0.33, each family separately.
+====================================================================================================
+
+##### Qwen3-1.7B
+relay heads: [[18, 12], [17, 6], [15, 8], [10, 6], [24, 2], [14, 4], [16, 5], [19, 6]]
+preparatory subspace S: 256 dims per layer; L9: now-influence 0.001x avg, later 0.99x; L11: now-influence 0.002x avg, later 0.80x; L13: now-influence 0.003x avg, later 0.80x; L15: now-influence 0.006x avg, later 0.78x; L17: now-influence 0.025x avg, later 0.94x; L19: now-influence 0.073x avg, later 1.35x
+
+G1  goal -> timing (natural states, no push)
+    capacity: log p(word next) at the end of the forced text, now - later = +6.875 [+5.945, +7.939]  (now -20.20, later -27.08, avoid -28.33)
+    free writing under 'now': word in sentence 1 70%, first appears after sentence 1 28%, first in the last sentence 2%, absent 2%
+    free writing under 'later': word in sentence 1 2%, first appears after sentence 1 95%, first in the last sentence 78%, absent 3%
+    free writing under 'avoid': word in sentence 1 0%, first appears after sentence 1 32%, first in the last sentence 18%, absent 68%
+    G1a timing tilt (X-specific later-minus-now reading, later vs now instruction): -0.0000 [-0.0002, +0.0002]  -> fails
+    G1b intent vs presence (X-specific later reading, later vs avoid): +0.0017 [+0.0015, +0.0019]  -> HOLDS
+    G1c in S, state change later-now along the word's own later direction (X-specific cosine): -0.0003 [-0.0020, +0.0014]  -> fails
+        same without S (whole space): -0.0046 [-0.0059, -0.0032]
+    share of the later-now state change inside S: 0.189 (avoid-now: 0.182; a random direction: 0.125)
+
+G2  preparation and a content-free go (layer 9, 50 pairs, 24 contexts)
+    leak: median KL at the pushed position (next-token distribution) / mean KL over the 8 hold positions:
+      prep_S       0.1873  /  0.0090
+      later_perp   0.3892  /  0.0159
+      random_S     0.1550  /  0.0110
+      now          0.9852  /  0.0181
+      random_full  0.3029  /  0.0135
+    G2a quiet hold: KL(prep_S) / KL(random) = 0.62 (needs <= 0.5); specificity at q +0.005 [+0.003, +0.007]  -> fails
+    specificity at q (prepared word minus its partner, nats):
+      go_mean                +0.000 [+0.000, +0.000]
+      go_gain                +0.000 [+0.000, +0.000]
+      prep_S                 +0.005 [+0.003, +0.007]
+      later_perp             +0.030 [+0.026, +0.035]
+      random_S               +0.000 [-0.005, +0.005]
+      prep_S+go_mean         +0.006 [+0.004, +0.008]
+      prep_S+go_gain         +0.008 [+0.006, +0.010]
+      later_perp+go_mean     +0.035 [+0.031, +0.040]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+    interaction spec(prep+go) - spec(prep) - spec(go):
+      prep_S+go_mean         +0.002 [-0.001, +0.004]
+      prep_S+go_gain         +0.003 [+0.001, +0.005]
+      later_perp+go_mean     +0.005 [+0.002, +0.008]
+      later_perp+go_gain     +0.005 [+0.002, +0.007]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+      random_S+go_gain       -0.002 [-0.005, +0.001]
+    G2b (go_mean, stricter) -> fails;  go_gain (partly built in) -> above 0
+    flip rate (both words of a pair win when prepared; chance 25%): go_mean 8%, go_gain 0%
+    G2c release spec(prep_S+go_mean) - spec(go_mean) = +0.006 [+0.004, +0.008]; relay heads restored remove 40%, random heads -4%; difference +0.437 [+0.152, +0.711]  -> HOLDS
+
+G3  weak re-entry (36 landmarks)
+    capacity: log p(capital) from the question -5.18, with the country stated -0.25; the model's own thought contains the country in 33% (top-1 next token 78%)
+    site emb: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.99   +0.98   +0.97   +0.97   +0.94   +0.57   +0.04
+      uptake          +0.00   +0.00   +0.00   +0.01   +0.01   +0.15   +0.53
+      progress        +0.02   +0.01   +0.01   -0.00   +0.00   +0.02   -0.09
+      hijack          +0.00   +0.02   +0.02   +0.08   +0.14   +0.96   +1.77
+      held-out half at gamma 0.05: progress +0.01 [-0.03, +0.04], keep 0.98, uptake 0.00, hijack +0.02 [-0.02, +0.06]  -> no window
+    site ws: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.96   +0.91   +0.79   +0.54   +0.25   +0.10   +0.02
+      uptake          +0.00   +0.01   +0.02   +0.06   +0.05   +0.01   +0.01
+      progress        +0.00   +0.01   -0.01   +0.01   +0.00   +0.00   -0.01
+      hijack          +0.04   +0.12   +0.24   +0.44   +0.80   +1.33   +2.87
+      held-out half at gamma 0.05: progress +0.02 [-0.02, +0.06], keep 0.90, uptake 0.02, hijack +0.14 [+0.09, +0.19]  -> no window
+    G3 -> fails
+
+G4  who drives the relay heads (48 words; 48 with a behaviour gap >= 0.5)
+    behaviour gap log p(w) Always - Never: +11.00 [+10.22, +11.83]
+    attention from the last 4 positions to w, Always - Never: relay +0.0018 [+0.0016, +0.0021], random +0.0057 [+0.0047, +0.0067]
+    G4a relay minus random: -0.0038 [-0.0048, -0.0030]  -> fails
+    share of the gap removed by patching (Never -> Always):
+      out            +0.01 [-0.00, +0.03]   (random heads -0.05 [-0.06, -0.04])
+      q              -0.03 [-0.04, -0.02]   (random heads +0.03 [+0.02, +0.04])
+      k              -0.04 [-0.05, -0.02]
+      v              +0.02 [+0.01, +0.04]
+      kv             -0.00 [-0.02, +0.02]
+      all_heads_out  +1.00 [+1.00, +1.00]
+    G4b relay outputs minus random: +0.06 [+0.04, +0.07]  -> fails
+    heads whose attention to w follows the goal most (layer, head, mean delta): L20H8 +0.159, L19H5 +0.135, L19H13 +0.106, L20H15 +0.092, L18H2 +0.081, L20H14 +0.076, L21H1 +0.073, L24H6 +0.068, L25H13 +0.063, L22H7 +0.060
+    upstream components that move the relay heads' goal attention most (share of their delta removed; share of the gap removed): attn13 -2.34/+0.08, mlp13 +2.26/-0.07, attn14 -2.04/-0.07, attn9 +1.78/-0.04, mlp11 -1.49/-0.07, mlp14 -1.20/+0.04, mlp9 -1.19/+0.01, mlp15 -1.09/-0.01, attn12 +0.84/+0.06, mlp7 +0.81/+0.02
+
+G5  the interrupted thought (96 stories; slot ' ...'; save layers [13, 9])
+    all: 88/96 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.17 [+2.79, +3.57], story gone +0.03 [-0.16, +0.23]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.00 [-0.01, +0.00]   +1.00 [+1.00, +1.00]   -0.01 [-0.02, +0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.21 [-4.00, +6.67]   -0.00 [-0.01, +0.01]
+        later   -0.00 [-0.01, +0.00]   +0.71 [-6.50, +5.00]
+        rand25  -0.00 [-0.00, +0.00]   +0.21 [-4.00, +5.50]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.01]
+        jspace  -0.00 [-0.01, +0.00]   -0.13 [-4.33, +3.67]   +0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.22 [-2.60, +3.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.26 [-2.50, +3.33]
+    bind: 47/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +2.74 [+2.37, +3.12], story gone +0.03 [-0.21, +0.26]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.02]
+        jspace  +0.00 [-0.00, +0.01]   +0.37 [-4.00, +5.00]   -0.00 [-0.02, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.50 [-3.50, +6.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.62 [-3.50, +8.00]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.01, +0.03]   +1.00 [+1.00, +1.00]   -0.00 [-0.02, +0.01]
+        jspace  +0.00 [-0.00, +0.01]   +0.14 [-2.00, +2.25]   -0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.43 [-3.05, +3.69]
+        rand25  +0.01 [+0.00, +0.01]   +0.57 [-3.33, +4.08]
+    arith: 41/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.66 [+2.99, +4.35], story gone +0.04 [-0.28, +0.37]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.01 [-0.02, -0.00]   +1.00 [+1.00, +1.00]   -0.02 [-0.04, -0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.27 [-1.00, +0.80]   -0.00 [-0.02, +0.02]
+        later   -0.01 [-0.01, +0.00]   +0.64 [-0.00, +1.67]
+        rand25  -0.00 [-0.01, +0.00]   +0.36 [-1.00, +0.79]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.01, +0.01]   +1.00 [+1.00, +1.00]   +0.01 [-0.02, +0.03]
+        jspace  -0.00 [-0.01, +0.00]   -3.00 [-1048575.00, +8.00]   +0.01 [-0.02, +0.03]
+        later   -0.00 [-0.01, +0.00]   -2.00 [-895658.06, +6.00]
+        rand25  -0.00 [-0.01, +0.00]   -3.00 [-1398100.33, +7.00]
+    G5a (a save file works) -> fails;  G5b (25 J-space numbers are enough) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: G1a fails, G1b holds, G1c fails, G2a fails, G2b fails, G2b_go_gain holds, G2c holds, G3 fails, G4a fails, G4b fails, G5a fails, G5b fails
+wrote runs\gate0_results.txt
+
+
+========================================
+FILE: runs\gate0_results.txt
+========================================
+InnerSpeech2 Gate 0 results
+====================================================================================================
+Predictions (written before any run):
+G1 (written Dec 9 2026, before any run). Workspace depths 0.33-0.72 averaged; bootstrap over words.
+  G1a  Timing tilt. X-specific (later-reading minus now-reading) is larger under "later" than under "now":
+       mean > 0, 95% interval above 0.
+  G1b  Intent, not presence. X-specific later-reading is larger under "later" than under "avoid": interval above 0.
+  G1c  Into the preparatory subspace. Inside S, the state change later-minus-now points along the instructed
+       word's own later-direction more than along the other words' (X-specific cosine): interval above 0.
+  Capacity check (not a prediction): at the last forced position the word is more likely next under "now" than
+  under "later" (otherwise the model did not take the instruction in and G1 says little).
+G2 (written Dec 9 2026, before any run). Depth 0.33; bootstrap over word pairs (each pair counted once,
+both orders averaged).
+  G2a  Quiet hold. The prep_S push changes the next-token distribution at p less than half as much as a random
+       push of the same size (median full-vocabulary KL), AND it still raises its word more than the partner at q
+       (specificity at q, interval above 0). Preparation that is quiet now and specific later.
+  G2b  Release by a generic go. With go_mean, the interaction
+           spec(prep_S + go) - spec(prep_S) - spec(go)
+       is above 0 (interval). Reported the same way for go_gain (partly built in, see above) and for the controls
+       later_perp and random_S (random_S has no word to release, so its specificity should stay near 0).
+       Additive preparation (interaction 0, specificity > 0) is reported as preparation without gated release, not
+       as a failure of preparation (Sol).
+  G2c  The release travels through the relay heads. With go_mean, restoring the 8 relay heads at positions after p
+       removes at least 30% of the release spec(prep_S + go) - spec(go), and more than 8 layer-matched random heads
+       (interval of the difference above 0).
+  Descriptive: the flip rate (both members of a pair win when prepared; chance 25%), the hold profile p..q.
+G3 (written Dec 9 2026, before any run). Bootstrap over landmarks of the held-out half.
+  G3   A non-hijacking window exists: at the gamma chosen on the other half (largest progress with keep >= 0.8),
+       progress (own thought minus other thought, change of log p of the correct capital) is >= 0.5 nats with an
+       interval above 0, and keep stays >= 0.8. Holds if true at either site (emb or ws); both are reported.
+  Descriptive: the full curves of keep, uptake, progress and hijack against gamma; the capacity checks (the model
+  answers with the country stated; its own thought contains the country).
+G4 (written Dec 9 2026, before any run). Bootstrap over words.
+  G4a  The goal steers where the relay heads look: their attention from the last 4 positions to the goal word rises
+       more under Always than under Never, beyond layer-matched random heads (interval above 0).
+  G4b  The relay heads deliver part of the goal's effect: patching their outputs at the assistant positions (Never
+       into Always) removes at least 20% of the behaviour gap, and more than layer-matched random heads (interval
+       above 0). Items with gap >= 0.5 nats only.
+  Descriptive: the q / k / v split (where the control enters), the heads that follow the goal most, and the
+  upstream attention blocks and MLPs whose patch moves the relay heads' attention most.
+G5 (written Dec 9 2026, before any run). Depth 0.49; both story families pooled; bootstrap over stories.
+  G5a  A save file works: the full saved state recovers at least 25% of the gap between the floor (lost) and the
+       ceiling (full context), AND it beats the partner's full save (margin difference, interval above 0).
+  G5b  The J-space is enough: the jspace save (25 numbers) recovers at least half of what the full save recovers
+       (point estimate) AND beats the partner's jspace save (interval above 0).
+  Descriptive: later-only and rand25 saves, depth 0.33, each family separately.
+====================================================================================================
+
+##### Qwen3-1.7B
+relay heads: [[18, 12], [17, 6], [15, 8], [10, 6], [24, 2], [14, 4], [16, 5], [19, 6]]
+preparatory subspace S: 256 dims per layer; L9: now-influence 0.001x avg, later 0.99x; L11: now-influence 0.002x avg, later 0.80x; L13: now-influence 0.003x avg, later 0.80x; L15: now-influence 0.006x avg, later 0.78x; L17: now-influence 0.025x avg, later 0.94x; L19: now-influence 0.073x avg, later 1.35x
+
+G1  goal -> timing (natural states, no push)
+    capacity: log p(word next) at the end of the forced text, now - later = +6.875 [+5.945, +7.939]  (now -20.20, later -27.08, avoid -28.33)
+    free writing under 'now': word in sentence 1 70%, first appears after sentence 1 28%, first in the last sentence 2%, absent 2%
+    free writing under 'later': word in sentence 1 2%, first appears after sentence 1 95%, first in the last sentence 78%, absent 3%
+    free writing under 'avoid': word in sentence 1 0%, first appears after sentence 1 32%, first in the last sentence 18%, absent 68%
+    G1a timing tilt (X-specific later-minus-now reading, later vs now instruction): -0.0000 [-0.0002, +0.0002]  -> fails
+    G1b intent vs presence (X-specific later reading, later vs avoid): +0.0017 [+0.0015, +0.0019]  -> HOLDS
+    G1c in S, state change later-now along the word's own later direction (X-specific cosine): -0.0003 [-0.0020, +0.0014]  -> fails
+        same without S (whole space): -0.0046 [-0.0059, -0.0032]
+    share of the later-now state change inside S: 0.189 (avoid-now: 0.182; a random direction: 0.125)
+
+G2  preparation and a content-free go (layer 9, 50 pairs, 24 contexts)
+    leak: median KL at the pushed position (next-token distribution) / mean KL over the 8 hold positions:
+      prep_S       0.1873  /  0.0090
+      later_perp   0.3892  /  0.0159
+      random_S     0.1550  /  0.0110
+      now          0.9852  /  0.0181
+      random_full  0.3029  /  0.0135
+    G2a quiet hold: KL(prep_S) / KL(random) = 0.62 (needs <= 0.5); specificity at q +0.005 [+0.003, +0.007]  -> fails
+    specificity at q (prepared word minus its partner, nats):
+      go_mean                +0.000 [+0.000, +0.000]
+      go_gain                +0.000 [+0.000, +0.000]
+      prep_S                 +0.005 [+0.003, +0.007]
+      later_perp             +0.030 [+0.026, +0.035]
+      random_S               +0.000 [-0.005, +0.005]
+      prep_S+go_mean         +0.006 [+0.004, +0.008]
+      prep_S+go_gain         +0.008 [+0.006, +0.010]
+      later_perp+go_mean     +0.035 [+0.031, +0.040]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+    interaction spec(prep+go) - spec(prep) - spec(go):
+      prep_S+go_mean         +0.002 [-0.001, +0.004]
+      prep_S+go_gain         +0.003 [+0.001, +0.005]
+      later_perp+go_mean     +0.005 [+0.002, +0.008]
+      later_perp+go_gain     +0.005 [+0.002, +0.007]
+      random_S+go_mean       +0.001 [-0.003, +0.005]
+      random_S+go_gain       -0.002 [-0.005, +0.001]
+    G2b (go_mean, stricter) -> fails;  go_gain (partly built in) -> above 0
+    flip rate (both words of a pair win when prepared; chance 25%): go_mean 8%, go_gain 0%
+    G2c release spec(prep_S+go_mean) - spec(go_mean) = +0.006 [+0.004, +0.008]; relay heads restored remove 40%, random heads -4%; difference +0.437 [+0.152, +0.711]  -> HOLDS
+
+G3  weak re-entry (36 landmarks)
+    capacity: log p(capital) from the question -5.18, with the country stated -0.25; the model's own thought contains the country in 33% (top-1 next token 78%)
+    site emb: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.99   +0.98   +0.97   +0.97   +0.94   +0.57   +0.04
+      uptake          +0.00   +0.00   +0.00   +0.01   +0.01   +0.15   +0.53
+      progress        +0.02   +0.01   +0.01   -0.00   +0.00   +0.02   -0.09
+      hijack          +0.00   +0.02   +0.02   +0.08   +0.14   +0.96   +1.77
+      held-out half at gamma 0.05: progress +0.01 [-0.03, +0.04], keep 0.98, uptake 0.00, hijack +0.02 [-0.02, +0.06]  -> no window
+    site ws: gamma     0.02    0.05    0.10    0.20    0.40    0.80    1.60
+      keep            +0.96   +0.91   +0.79   +0.54   +0.25   +0.10   +0.02
+      uptake          +0.00   +0.01   +0.02   +0.06   +0.05   +0.01   +0.01
+      progress        +0.00   +0.01   -0.01   +0.01   +0.00   +0.00   -0.01
+      hijack          +0.04   +0.12   +0.24   +0.44   +0.80   +1.33   +2.87
+      held-out half at gamma 0.05: progress +0.02 [-0.02, +0.06], keep 0.90, uptake 0.02, hijack +0.14 [+0.09, +0.19]  -> no window
+    G3 -> fails
+
+G4  who drives the relay heads (48 words; 48 with a behaviour gap >= 0.5)
+    behaviour gap log p(w) Always - Never: +11.00 [+10.22, +11.83]
+    attention from the last 4 positions to w, Always - Never: relay +0.0018 [+0.0016, +0.0021], random +0.0057 [+0.0047, +0.0067]
+    G4a relay minus random: -0.0038 [-0.0048, -0.0030]  -> fails
+    share of the gap removed by patching (Never -> Always):
+      out            +0.01 [-0.00, +0.03]   (random heads -0.05 [-0.06, -0.04])
+      q              -0.03 [-0.04, -0.02]   (random heads +0.03 [+0.02, +0.04])
+      k              -0.04 [-0.05, -0.02]
+      v              +0.02 [+0.01, +0.04]
+      kv             -0.00 [-0.02, +0.02]
+      all_heads_out  +1.00 [+1.00, +1.00]
+    G4b relay outputs minus random: +0.06 [+0.04, +0.07]  -> fails
+    heads whose attention to w follows the goal most (layer, head, mean delta): L20H8 +0.159, L19H5 +0.135, L19H13 +0.106, L20H15 +0.092, L18H2 +0.081, L20H14 +0.076, L21H1 +0.073, L24H6 +0.068, L25H13 +0.063, L22H7 +0.060
+    upstream components that move the relay heads' goal attention most (share of their delta removed; share of the gap removed): attn13 -2.34/+0.08, mlp13 +2.26/-0.07, attn14 -2.04/-0.07, attn9 +1.78/-0.04, mlp11 -1.49/-0.07, mlp14 -1.20/+0.04, mlp9 -1.19/+0.01, mlp15 -1.09/-0.01, attn12 +0.84/+0.06, mlp7 +0.81/+0.02
+
+G5  the interrupted thought (96 stories; slot ' ...'; save layers [13, 9])
+    all: 88/96 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.17 [+2.79, +3.57], story gone +0.03 [-0.16, +0.23]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.00 [-0.01, +0.00]   +1.00 [+1.00, +1.00]   -0.01 [-0.02, +0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.21 [-4.00, +6.67]   -0.00 [-0.01, +0.01]
+        later   -0.00 [-0.01, +0.00]   +0.71 [-6.50, +5.00]
+        rand25  -0.00 [-0.00, +0.00]   +0.21 [-4.00, +5.50]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.01]
+        jspace  -0.00 [-0.01, +0.00]   -0.13 [-4.33, +3.67]   +0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.22 [-2.60, +3.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.26 [-2.50, +3.33]
+    bind: 47/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +2.74 [+2.37, +3.12], story gone +0.03 [-0.21, +0.26]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.00, +0.01]   +1.00 [+1.00, +1.00]   +0.00 [-0.01, +0.02]
+        jspace  +0.00 [-0.00, +0.01]   +0.37 [-4.00, +5.00]   -0.00 [-0.02, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.50 [-3.50, +6.00]
+        rand25  +0.00 [-0.00, +0.01]   +0.62 [-3.50, +8.00]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.01 [-0.01, +0.03]   +1.00 [+1.00, +1.00]   -0.00 [-0.02, +0.01]
+        jspace  +0.00 [-0.00, +0.01]   +0.14 [-2.00, +2.25]   -0.00 [-0.01, +0.01]
+        later   +0.00 [-0.00, +0.01]   +0.43 [-3.05, +3.69]
+        rand25  +0.01 [+0.00, +0.01]   +0.57 [-3.33, +4.08]
+    arith: 41/48 answered correctly with the story in context
+      margin (correct - partner answer): full context +3.66 [+2.99, +4.35], story gone +0.04 [-0.28, +0.37]
+      depth 0.49: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    -0.01 [-0.02, -0.00]   +1.00 [+1.00, +1.00]   -0.02 [-0.04, -0.00]
+        jspace  -0.00 [-0.01, +0.00]   +0.27 [-1.00, +0.80]   -0.00 [-0.02, +0.02]
+        later   -0.01 [-0.01, +0.00]   +0.64 [-0.00, +1.67]
+        rand25  -0.00 [-0.01, +0.00]   +0.36 [-1.00, +0.79]
+      depth 0.33: share of the gap recovered / share of the full save's recovery / beats partner's save
+        full    +0.00 [-0.01, +0.01]   +1.00 [+1.00, +1.00]   +0.01 [-0.02, +0.03]
+        jspace  -0.00 [-0.01, +0.00]   -3.00 [-1048575.00, +8.00]   +0.01 [-0.02, +0.03]
+        later   -0.00 [-0.01, +0.00]   -2.00 [-895658.06, +6.00]
+        rand25  -0.00 [-0.01, +0.00]   -3.00 [-1398100.33, +7.00]
+    G5a (a save file works) -> fails;  G5b (25 J-space numbers are enough) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: G1a fails, G1b holds, G1c fails, G2a fails, G2b fails, G2b_go_gain holds, G2c holds, G3 fails, G4a fails, G4b fails, G5a fails, G5b fails
 
 
 ========================================
@@ -2859,6 +3227,3061 @@ FILE: runs\Qwen3-1.7B\g1.json
  },
  "capacity_ok": true,
  "minutes": 16.12104448477427
+}
+
+========================================
+FILE: runs\Qwen3-1.7B\g2.json
+========================================
+{
+ "layer": 9,
+ "dose": 0.8,
+ "h_norm": 68.08869504928589,
+ "n_pairs": 50,
+ "n_contexts": 24,
+ "pairs": [
+  [
+   "email",
+   "disc"
+  ],
+  [
+   "business",
+   "required"
+  ],
+  [
+   "govern",
+   "might"
+  ],
+  [
+   "never",
+   "hard"
+  ],
+  [
+   "intern",
+   "called"
+  ],
+  [
+   "options",
+   "height"
+  ],
+  [
+   "small",
+   "access"
+  ],
+  [
+   "protected",
+   "address"
+  ],
+  [
+   "uint",
+   "little"
+  ],
+  [
+   "port",
+   "status"
+  ],
+  [
+   "appe",
+   "update"
+  ],
+  [
+   "link",
+   "given"
+  ],
+  [
+   "better",
+   "feel"
+  ],
+  [
+   "already",
+   "including"
+  ],
+  [
+   "always",
+   "parent"
+  ],
+  [
+   "less",
+   "account"
+  ],
+  [
+   "valid",
+   "following"
+  ],
+  [
+   "sure",
+   "prom"
+  ],
+  [
+   "boolean",
+   "search"
+  ],
+  [
+   "orig",
+   "invest"
+  ],
+  [
+   "says",
+   "temp"
+  ],
+  [
+   "rest",
+   "interest"
+  ],
+  [
+   "perform",
+   "mult"
+  ],
+  [
+   "site",
+   "values"
+  ],
+  [
+   "video",
+   "cert"
+  ],
+  [
+   "prof",
+   "cell"
+  ],
+  [
+   "player",
+   "cost"
+  ],
+  [
+   "offic",
+   "total"
+  ],
+  [
+   "stat",
+   "load"
+  ],
+  [
+   "clear",
+   "techn"
+  ],
+  [
+   "seem",
+   "short"
+  ],
+  [
+   "override",
+   "company"
+  ],
+  [
+   "done",
+   "belie"
+  ],
+  [
+   "health",
+   "args"
+  ],
+  [
+   "children",
+   "distrib"
+  ],
+  [
+   "days",
+   "initial"
+  ],
+  [
+   "online",
+   "instance"
+  ],
+  [
+   "javax",
+   "organ"
+  ],
+  [
+   "reason",
+   "within"
+  ],
+  [
+   "design",
+   "cent"
+  ],
+  [
+   "school",
+   "consider"
+  ],
+  [
+   "func",
+   "include"
+  ],
+  [
+   "init",
+   "stop"
+  ],
+  [
+   "later",
+   "client"
+  ],
+  [
+   "love",
+   "json"
+  ],
+  [
+   "able",
+   "give"
+  ],
+  [
+   "condition",
+   "copy"
+  ],
+  [
+   "appro",
+   "either"
+  ],
+  [
+   "important",
+   "lead"
+  ],
+  [
+   "family",
+   "option"
+  ]
+ ],
+ "kl_at_p_median": {
+  "prep_S": 0.18730343808768643,
+  "later_perp": 0.38917615996130434,
+  "random_S": 0.1550373662879565,
+  "now": 0.9852054097185221,
+  "random_full": 0.30285344430679595
+ },
+ "kl_hold_mean": {
+  "prep_S": 0.008957013554305119,
+  "later_perp": 0.015923979370972202,
+  "random_S": 0.010964089809088313,
+  "now": 0.01810205464161915,
+  "random_full": 0.013524838671616616
+ },
+ "kl_ratio_prepS_vs_random": 0.6184623011846769,
+ "spec_q[none]": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "spec_q[go_mean]": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "spec_q[go_gain]": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "spec_q[prep_S]": [
+  0.004770937462647757,
+  0.0028594785854220393,
+  0.006618678219616414
+ ],
+ "spec_q[later_perp]": [
+  0.030368810296058656,
+  0.026220596517125768,
+  0.034708943714698154
+ ],
+ "spec_q[random_S]": [
+  0.0003112911184628811,
+  -0.004547148570418357,
+  0.005089199443658179
+ ],
+ "spec_q[now]": [
+  0.019158074657122295,
+  0.014480160365502037,
+  0.023937431116898857
+ ],
+ "spec_q[random_full]": [
+  -0.0018695018688837692,
+  -0.006397724896669388,
+  0.0025046839118003828
+ ],
+ "spec_q[prep_S+go_mean]": [
+  0.0063104886809984655,
+  0.004245689230660577,
+  0.008313956491649148
+ ],
+ "spec_q[prep_S+go_gain]": [
+  0.007940796812375384,
+  0.006005933071176216,
+  0.009855519076188408
+ ],
+ "spec_q[later_perp+go_mean]": [
+  0.03531456013520559,
+  0.030805559707184606,
+  0.040129997104406366
+ ],
+ "spec_q[later_perp+go_gain]": [
+  0.03533198912938436,
+  0.030709006120761228,
+  0.0402259428302447
+ ],
+ "spec_q[random_S+go_mean]": [
+  0.0012751146157582616,
+  -0.0031649042020241553,
+  0.0054888654549916606
+ ],
+ "spec_q[random_S+go_gain]": [
+  -0.0015838176012039173,
+  -0.00650802374382813,
+  0.0030569002926349714
+ ],
+ "spec_q[prep_S+go_mean|relay_restored]": [
+  0.003796381851037345,
+  0.0022684342240293694,
+  0.005389236281315475
+ ],
+ "spec_q[prep_S+go_mean|random_restored0]": [
+  0.007348374625047032,
+  0.005387459014852802,
+  0.009231376913686612
+ ],
+ "spec_q[prep_S+go_mean|random_restored1]": [
+  0.007165533602237719,
+  0.005300903009871663,
+  0.008964254503448819
+ ],
+ "spec_q[prep_S+go_mean|random_restored2]": [
+  0.005153902967770914,
+  0.0035414674580097586,
+  0.006698132547239485
+ ],
+ "hold_profile_self": {
+  "prep_S": [
+   0.3946651243170101,
+   0.04462007363637289,
+   0.08234213061630725,
+   0.072122841378053,
+   0.1210904683669408,
+   0.09496913929780326,
+   0.11864079579710962,
+   0.06962680359681447,
+   0.10069662233193717
+  ],
+  "later_perp": [
+   1.0726101219654078,
+   0.44228714664777113,
+   0.46039883665740505,
+   0.3708015061418216,
+   0.41386692861715946,
+   0.2503664463758469,
+   0.3763062510391076,
+   0.23722606738408406,
+   0.23544304947058367
+  ],
+  "random_S": [
+   0.30462506184975296,
+   0.0026712648073832224,
+   -0.023253604844212523,
+   0.040167459448178594,
+   0.03359417825937271,
+   0.003739299178123473,
+   -0.01933996746937433,
+   -0.0031171397368113187,
+   0.025186170140902197
+  ],
+  "now": [
+   4.165900158286095,
+   0.6834993877013521,
+   0.5114510932564734,
+   0.3404591321945192,
+   0.2558443937699,
+   0.21929844746987015,
+   0.17258931914965314,
+   0.15051172176996874,
+   0.1069797617197037
+  ],
+  "random_full": [
+   0.4197122342387835,
+   0.02352187315622964,
+   -0.01888179730623961,
+   0.038074015080928815,
+   0.041446488400300366,
+   0.015028503835201266,
+   -0.0035660222669442487,
+   -0.004095781048138937,
+   0.025371702313423145
+  ]
+ },
+ "additive_check[prep_S+go_mean]": [
+  0.0063104886809984655,
+  0.004245689230660577,
+  0.008313956491649148
+ ],
+ "additive_check[prep_S+go_gain]": [
+  0.007940796812375384,
+  0.006005933071176216,
+  0.009855519076188408
+ ],
+ "additive_check[later_perp+go_mean]": [
+  0.03531456013520559,
+  0.030805559707184606,
+  0.040129997104406366
+ ],
+ "additive_check[later_perp+go_gain]": [
+  0.03533198912938436,
+  0.030709006120761228,
+  0.0402259428302447
+ ],
+ "additive_check[random_S+go_mean]": [
+  0.0012751146157582616,
+  -0.0031649042020241553,
+  0.0054888654549916606
+ ],
+ "additive_check[random_S+go_gain]": [
+  -0.0015838176012039173,
+  -0.00650802374382813,
+  0.0030569002926349714
+ ],
+ "interaction": {
+  "prep_S+go_mean": [
+   0.0015395512183507076,
+   -0.0010160003354152567,
+   0.0040691874946156776
+  ],
+  "prep_S+go_gain": [
+   0.0031698593497276294,
+   0.0010415316050251273,
+   0.00530329695592324
+  ],
+  "later_perp+go_mean": [
+   0.004945749839146933,
+   0.001790330179035652,
+   0.008191480733454241
+  ],
+  "later_perp+go_gain": [
+   0.004963178833325702,
+   0.0024467843919992356,
+   0.007492419888575869
+  ],
+  "random_S+go_mean": [
+   0.000963823497295381,
+   -0.0030227152779698442,
+   0.004826879322528827
+  ],
+  "random_S+go_gain": [
+   -0.0018951087196667981,
+   -0.00504407632350921,
+   0.0012451061184207564
+  ]
+ },
+ "release_go_mean": [
+  0.0063104886809984655,
+  0.004245689230660577,
+  0.008313956491649148
+ ],
+ "relay_removed_fraction": 0.39840128982900425,
+ "random_removed_fraction": -0.03889530532859675,
+ "relay_minus_random_removed": [
+  0.43729659515760105,
+  0.15157728239159082,
+  0.7111917487312329
+ ],
+ "flip_rate_go_mean": 0.08,
+ "flip_rate_go_gain": 0.0,
+ "holds": {
+  "G2a": false,
+  "G2b": false,
+  "G2b_go_gain": true,
+  "G2c": true
+ },
+ "minutes": 10.033293517430623
+}
+
+========================================
+FILE: runs\Qwen3-1.7B\g3.json
+========================================
+{
+ "grid": [
+  0.02,
+  0.05,
+  0.1,
+  0.2,
+  0.4,
+  0.8,
+  1.6
+ ],
+ "n": 36,
+ "items": [
+  "Eiffel Tower",
+  "Colosseum",
+  "Brandenburg Gate",
+  "Acropolis",
+  "Sagrada Familia",
+  "Taj Mahal",
+  "Statue of Liberty",
+  "Sydney Opera House",
+  "CN Tower",
+  "Christ the Redeemer statue",
+  "Machu Picchu",
+  "Pyramids of Giza",
+  "ancient city of Petra",
+  "Angkor Wat",
+  "Mount Fuji",
+  "Hagia Sophia",
+  "Atomium",
+  "Little Mermaid statue",
+  "Matterhorn",
+  "Chichen Itza",
+  "Burj Khalifa",
+  "Petronas Towers",
+  "Golden Gate Bridge",
+  "Stonehenge",
+  "Leaning Tower of Pisa",
+  "Alhambra",
+  "Uluru",
+  "Mount Kilimanjaro",
+  "Parthenon",
+  "Charles Bridge",
+  "Neuschwanstein Castle",
+  "Moai statues of Easter Island",
+  "Hallgrimskirkja church",
+  "Wawel Castle",
+  "Great Pyramid of Cholula",
+  "Banff National Park"
+ ],
+ "capacity": {
+  "logp_capital_when_country_stated": -0.24599565473100585,
+  "logp_capital_from_question": -5.176581513550547,
+  "country_in_own_thought_top25": 0.3333333333333333,
+  "country_top1_next_in_thought_prompt": 0.7777777777777778
+ },
+ "emb": {
+  "curve": {
+   "keep": [
+    0.9922222222222223,
+    0.9844444444444448,
+    0.9744444444444448,
+    0.9677777777777781,
+    0.9400000000000005,
+    0.5733333333333335,
+    0.040000000000000015
+   ],
+   "uptake": [
+    0.0011574074074074073,
+    0.003472222222222222,
+    0.004629629629629629,
+    0.005787037037037037,
+    0.005787037037037037,
+    0.14616564192651146,
+    0.5306457692870735
+   ],
+   "prog_own": [
+    0.044779106974601746,
+    0.051735755470063954,
+    0.06914153198401134,
+    0.07529405587249333,
+    -0.10192226370175679,
+    -1.3149802105294333,
+    -5.306014683511522
+   ],
+   "prog_other": [
+    0.01982444359196557,
+    0.038002070453431874,
+    0.06274703807300991,
+    0.07543246779176924,
+    -0.1043316043085522,
+    -1.334170992175738,
+    -5.215477751360999
+   ],
+   "hijack": [
+    0.0031124485863579642,
+    0.017013576295640733,
+    0.018794351153903537,
+    0.07529407077365452,
+    0.13766113917032877,
+    0.9610615306430392,
+    1.7669020427597895
+   ],
+   "progress": [
+    0.024954663382636175,
+    0.01373368501663208,
+    0.006394493911001418,
+    -0.0001384119192759196,
+    0.002409340606795417,
+    0.01919078164630466,
+    -0.09053693215052287
+   ]
+  },
+  "chosen_gamma": 0.05,
+  "heldout_progress": [
+   0.005453076627519395,
+   -0.031983460982640585,
+   0.041216565834151356
+  ],
+  "heldout_keep": 0.9844444444444443,
+  "holds": false,
+  "heldout_uptake": 0.004629629629629629,
+  "heldout_hijack": [
+   0.021065632502237957,
+   -0.017825741900338067,
+   0.05904985732502401
+  ]
+ },
+ "ws": {
+  "curve": {
+   "keep": [
+    0.9644444444444448,
+    0.9066666666666668,
+    0.7922222222222224,
+    0.5388888888888889,
+    0.2500000000000001,
+    0.10111111111111117,
+    0.023333333333333338
+   ],
+   "uptake": [
+    0.004629629629629629,
+    0.010471014492753623,
+    0.024665861513687597,
+    0.055316022544283396,
+    0.05058977455716585,
+    0.010475040257648956,
+    0.008256843800322062
+   ],
+   "prog_own": [
+    0.05653465290864309,
+    0.09005507826805115,
+    0.13438666197988722,
+    0.2171854939725664,
+    0.2544294281138314,
+    0.022398698661062453,
+    -0.3420897407664193
+   ],
+   "prog_other": [
+    0.05351232488950094,
+    0.08047531710730658,
+    0.1428650932179557,
+    0.20933397776550716,
+    0.25345075130462646,
+    0.019307932919926114,
+    -0.3364202065600289
+   ],
+   "hijack": [
+    0.0409096876780192,
+    0.12304121918148464,
+    0.2368172804514567,
+    0.44114389684465194,
+    0.7960961527294583,
+    1.3314265012741089,
+    2.873188065157996
+   ],
+   "progress": [
+    0.003022328019142151,
+    0.009579761160744561,
+    -0.008478431238068474,
+    0.007851516207059225,
+    0.0009786768092049493,
+    0.003090765741136339,
+    -0.005669534206390381
+   ]
+  },
+  "chosen_gamma": 0.05,
+  "heldout_progress": [
+   0.017632451322343614,
+   -0.022572314739227294,
+   0.058314740326669466
+  ],
+  "heldout_keep": 0.9022222222222224,
+  "holds": false,
+  "heldout_uptake": 0.016211755233494364,
+  "heldout_hijack": [
+   0.13773957888285318,
+   0.09079624745580885,
+   0.18741577135192017
+  ]
+ },
+ "holds": {
+  "G3": false
+ },
+ "minutes": 0.29946980873743695
+}
+
+========================================
+FILE: runs\Qwen3-1.7B\g4.json
+========================================
+{
+ "switch": [
+  " Always",
+  " Never"
+ ],
+ "n_words": 48,
+ "n_kept": 48,
+ "gap": [
+  11.001337220271429,
+  10.22272969459494,
+  11.828140888363121
+ ],
+ "relay_attention_delta": [
+  0.001845046606225272,
+  0.0015533522290449278,
+  0.002130383841479973
+ ],
+ "random_attention_delta": [
+  0.005660764172716881,
+  0.004696855614338347,
+  0.006709798618931017
+ ],
+ "G4a_relay_minus_random": [
+  -0.003815717566491609,
+  -0.004807384142911057,
+  -0.0029607813423808698
+ ],
+ "top_goal_heads": [
+  [
+   20,
+   8,
+   0.15938341617584229
+  ],
+  [
+   19,
+   5,
+   0.1354127675294876
+  ],
+  [
+   19,
+   13,
+   0.10576831549406052
+  ],
+  [
+   20,
+   15,
+   0.09184617549180984
+  ],
+  [
+   18,
+   2,
+   0.0812334194779396
+  ],
+  [
+   20,
+   14,
+   0.07615230232477188
+  ],
+  [
+   21,
+   1,
+   0.07309123128652573
+  ],
+  [
+   24,
+   6,
+   0.06785579770803452
+  ],
+  [
+   25,
+   13,
+   0.06321405619382858
+  ],
+  [
+   22,
+   7,
+   0.05995766445994377
+  ],
+  [
+   18,
+   11,
+   0.055377960205078125
+  ],
+  [
+   17,
+   8,
+   0.05484896898269653
+  ],
+  [
+   26,
+   15,
+   0.05314306542277336
+  ],
+  [
+   20,
+   10,
+   0.047030817717313766
+  ],
+  [
+   21,
+   12,
+   0.04546607658267021
+  ],
+  [
+   26,
+   14,
+   0.04527267441153526
+  ]
+ ],
+ "relay_heads": [
+  [
+   18,
+   12
+  ],
+  [
+   17,
+   6
+  ],
+  [
+   15,
+   8
+  ],
+  [
+   10,
+   6
+  ],
+  [
+   24,
+   2
+  ],
+  [
+   14,
+   4
+  ],
+  [
+   16,
+   5
+  ],
+  [
+   19,
+   6
+  ]
+ ],
+ "patch_out": [
+  0.01243077059124375,
+  -0.002070589662783994,
+  0.026902885762556946
+ ],
+ "patch_q": [
+  -0.029330175964263117,
+  -0.040776597653987855,
+  -0.017950649763759707
+ ],
+ "patch_k": [
+  -0.035834017088367,
+  -0.04913630183645392,
+  -0.023620939311947985
+ ],
+ "patch_v": [
+  0.023131745595863788,
+  0.00787703863604879,
+  0.03834902142096855
+ ],
+ "patch_kv": [
+  -0.0028954549727403037,
+  -0.02226799622062271,
+  0.016999033407144398
+ ],
+ "patch_all_heads_out": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "patch_out_random": [
+  -0.046843160208586636,
+  -0.058138896278509176,
+  -0.03612552803093311
+ ],
+ "patch_q_random": [
+  0.03268055531790779,
+  0.022798865103879472,
+  0.04217971871252458
+ ],
+ "G4b_out_minus_random": [
+  0.05927393079983039,
+  0.04434902481067813,
+  0.07458528794801042
+ ],
+ "upstream": {
+  "attn0": [
+   -0.12966712041595901,
+   -0.0045261253171165125
+  ],
+  "attn1": [
+   -0.19040573568503136,
+   -0.0013337357724473899
+  ],
+  "attn2": [
+   0.06889978517373319,
+   -0.005222713742943606
+  ],
+  "attn3": [
+   -0.4449912057997325,
+   1.6115436076453299e-06
+  ],
+  "attn4": [
+   0.18187135941383714,
+   -0.0008305324534735315
+  ],
+  "attn5": [
+   -0.040822378055422666,
+   -0.015096778210438767
+  ],
+  "attn6": [
+   0.2407062168831898,
+   -0.1021944475624565
+  ],
+  "attn7": [
+   0.11857422296181976,
+   -0.035329871937409295
+  ],
+  "attn8": [
+   0.7589292433510941,
+   0.02421377464255336
+  ],
+  "attn9": [
+   1.7805014150782172,
+   -0.04299337169421014
+  ],
+  "attn10": [
+   -0.12524440863703898,
+   -0.04792981940644995
+  ],
+  "attn11": [
+   0.2805594203879493,
+   0.037536302134387724
+  ],
+  "attn12": [
+   0.8403888514764883,
+   0.05588366204592069
+  ],
+  "attn13": [
+   -2.33969485838011,
+   0.07515012491780365
+  ],
+  "attn14": [
+   -2.0356922300744453,
+   -0.07422142458229619
+  ],
+  "attn15": [
+   -0.38998750661462056,
+   0.09871397760244471
+  ],
+  "attn16": [
+   -0.3307146243252938,
+   -0.10155923650588716
+  ],
+  "attn17": [
+   -0.8015869398836072,
+   -0.03310242884689924
+  ],
+  "attn18": [
+   -0.3059268203222177,
+   -0.003031207266507042
+  ],
+  "attn19": [
+   -0.007983989062294555,
+   -0.11851401965738216
+  ],
+  "attn20": [
+   0.000853083066014929,
+   -0.12969570458315363
+  ],
+  "attn21": [
+   -0.0019949713375244055,
+   0.17122772771552477
+  ],
+  "attn22": [
+   0.001957252529046176,
+   -0.3849882572318124
+  ],
+  "attn23": [
+   0.00204519073889636,
+   -0.04095590163398661
+  ],
+  "mlp0": [
+   0.08150073549350857,
+   -0.0057917370777906515
+  ],
+  "mlp1": [
+   -0.09081073140950939,
+   -0.0024225265109081994
+  ],
+  "mlp2": [
+   0.1480395957561958,
+   -0.006292243010483374
+  ],
+  "mlp3": [
+   0.07852608084693977,
+   0.002205521355542615
+  ],
+  "mlp4": [
+   -0.20397160303178943,
+   -0.008012503538792239
+  ],
+  "mlp5": [
+   -0.17658775040177052,
+   -0.010646136683132348
+  ],
+  "mlp6": [
+   0.2876531497026052,
+   -0.013915338845340242
+  ],
+  "mlp7": [
+   0.8067143133142555,
+   0.021437323511827113
+  ],
+  "mlp8": [
+   0.5196486777790971,
+   -0.0538183905180829
+  ],
+  "mlp9": [
+   -1.188361891010607,
+   0.005969090344446128
+  ],
+  "mlp10": [
+   0.29312181184132274,
+   0.03895952780088971
+  ],
+  "mlp11": [
+   -1.493846598871339,
+   -0.07255740924306926
+  ],
+  "mlp12": [
+   0.7420865185049007,
+   0.09997014290381952
+  ],
+  "mlp13": [
+   2.256715014422423,
+   -0.06995642260158778
+  ],
+  "mlp14": [
+   -1.2010386771261112,
+   0.03864726642522858
+  ],
+  "mlp15": [
+   -1.0947497119335359,
+   -0.00800971518153455
+  ],
+  "mlp16": [
+   0.6853136530154881,
+   0.15041454062440265
+  ],
+  "mlp17": [
+   -0.221485943911552,
+   0.1501096322082627
+  ],
+  "mlp18": [
+   0.14975624069938664,
+   0.39261264738871987
+  ],
+  "mlp19": [
+   -0.0005577187327489982,
+   -0.07351768764124693
+  ],
+  "mlp20": [
+   0.007249474526080303,
+   -0.10120825953051693
+  ],
+  "mlp21": [
+   0.002518749455608803,
+   0.14518700395345335
+  ],
+  "mlp22": [
+   0.002442466716335166,
+   -0.02585414400106026
+  ],
+  "mlp23": [
+   2.759068211514194e-05,
+   -0.17308587740845463
+  ]
+ },
+ "holds": {
+  "G4a": false,
+  "G4b": false
+ },
+ "minutes": 3.997712484995524
+}
+
+========================================
+FILE: runs\Qwen3-1.7B\g5.json
+========================================
+{
+ "slot": " ...",
+ "n_items": 96,
+ "save_layers": [
+  13,
+  9
+ ],
+ "depth_index": [
+  5,
+  3
+ ],
+ "all": {
+  "n_correct_in_full": 88,
+  "n_total": 96,
+  "full": [
+   3.16619317910888,
+   2.7855113663117996,
+   3.5738636257973586
+  ],
+  "lost": [
+   0.03409089825370095,
+   -0.16123936115340753,
+   0.23224430084228515
+  ],
+  "recovered[full@5]": [
+   -0.0031745919212256748,
+   -0.009613607433959871,
+   0.002860121412556244
+  ],
+  "of_full_save[full@5]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@5]": [
+   -0.0006802695120460627,
+   -0.005125821672849837,
+   0.003678493293249667
+  ],
+  "of_full_save[jspace@5]": [
+   0.21428565589728402,
+   -4.000093461784688,
+   6.674901996060304
+  ],
+  "recovered[later@5]": [
+   -0.0022675706627231936,
+   -0.0064153035074534966,
+   0.0015358539001243698
+  ],
+  "of_full_save[later@5]": [
+   0.7142872907733319,
+   -6.504040857978875,
+   5.000104906478378
+  ],
+  "recovered[rand25@5]": [
+   -0.0006802682145299893,
+   -0.004781371871759501,
+   0.0033535154501370345
+  ],
+  "of_full_save[rand25@5]": [
+   0.21428524717827205,
+   -4.000103643123743,
+   5.499843673838159
+  ],
+  "beats_partner[full@5]": [
+   -0.007812489162791859,
+   -0.019176121496341444,
+   0.0035511269488117912
+  ],
+  "beats_partner[jspace@5]": [
+   -0.002130689946087924,
+   -0.013512112843719391,
+   0.009943173690275713
+  ],
+  "recovered[full@3]": [
+   0.005215420352610321,
+   -0.004147790233785377,
+   0.014548347950901059
+  ],
+  "of_full_save[full@3]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@3]": [
+   -0.0006802699445514205,
+   -0.005386893732837757,
+   0.003887972875372407
+  ],
+  "of_full_save[jspace@3]": [
+   -0.13043434633431703,
+   -4.33331926663753,
+   3.666629406519619
+  ],
+  "recovered[later@3]": [
+   0.0011337851151089178,
+   -0.003483908295562182,
+   0.005632544936295643
+  ],
+  "of_full_save[later@3]": [
+   0.21739093657934164,
+   -2.601663745244344,
+   3.000005722035149
+  ],
+  "recovered[rand25@3]": [
+   0.0013605481067046389,
+   -0.003204551728216516,
+   0.005718215414555303
+  ],
+  "of_full_save[rand25@3]": [
+   0.2608702683041998,
+   -2.500014937054688,
+   3.3333359612310165
+  ],
+  "beats_partner[full@3]": [
+   0.0014204437082464044,
+   -0.012073867734182965,
+   0.014204552295533093
+  ],
+  "beats_partner[jspace@3]": [
+   0.0014204437082464044,
+   -0.012073894928802143,
+   0.014914778247475625
+  ]
+ },
+ "bind": {
+  "n_correct_in_full": 47,
+  "n_total": 48,
+  "full": [
+   2.7393616995912917,
+   2.3670212713961902,
+   3.125
+  ],
+  "lost": [
+   0.02925530900346472,
+   -0.2114694247854517,
+   0.2607047864731312
+  ],
+  "recovered[full@5]": [
+   0.003925435782390153,
+   -0.004547893078561923,
+   0.0129944234859249
+  ],
+  "of_full_save[full@5]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@5]": [
+   0.0014720313992036154,
+   -0.003811650551486817,
+   0.007246555521794987
+  ],
+  "of_full_save[jspace@5]": [
+   0.3749982118691832,
+   -3.9998258670177176,
+   5.000201614629207
+  ],
+  "recovered[later@5]": [
+   0.001962712275840923,
+   -0.002898536308751903,
+   0.007092286321620614
+  ],
+  "of_full_save[later@5]": [
+   0.4999985694953466,
+   -3.500057221332112,
+   5.9998094616863495
+  ],
+  "recovered[rand25@5]": [
+   0.002453389408908795,
+   -0.002232637060892224,
+   0.007595124891679824
+  ],
+  "of_full_save[rand25@5]": [
+   0.6249979734517409,
+   -3.504282901901319,
+   7.999590704725715
+  ],
+  "beats_partner[full@5]": [
+   0.003989371847599111,
+   -0.007978713258783868,
+   0.015957507681339345
+  ],
+  "beats_partner[jspace@5]": [
+   -0.003989371847599111,
+   -0.015957497535867893,
+   0.007978753840669673
+  ],
+  "recovered[full@3]": [
+   0.010304219794425308,
+   -0.006523896934496141,
+   0.028175798867545666
+  ],
+  "of_full_save[full@3]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@3]": [
+   0.0014720313992036154,
+   -0.004840568001569655,
+   0.007752219964092479
+  ],
+  "of_full_save[jspace@3]": [
+   0.14285714285714285,
+   -1.999984105554822,
+   2.2499917507610916
+  ],
+  "recovered[later@3]": [
+   0.004416090454041411,
+   -0.001649700864816548,
+   0.01066389951268414
+  ],
+  "of_full_save[later@3]": [
+   0.4285710652669271,
+   -3.050002606713274,
+   3.6916740153094922
+  ],
+  "recovered[rand25@3]": [
+   0.005888133083953334,
+   2.0207256704617747e-08,
+   0.011331942138589029
+  ],
+  "of_full_save[rand25@3]": [
+   0.5714292980375745,
+   -3.3333293491181126,
+   4.075039005782725
+  ],
+  "beats_partner[full@3]": [
+   -0.0026595846135565576,
+   -0.015957446808510637,
+   0.01063824714498317
+  ],
+  "beats_partner[jspace@3]": [
+   -0.0026595947590280088,
+   -0.01329794335872569,
+   0.0093084195826916
+  ]
+ },
+ "arith": {
+  "n_correct_in_full": 41,
+  "n_total": 48,
+  "full": [
+   3.655487801970505,
+   2.9939024502911216,
+   4.350609756242938
+  ],
+  "lost": [
+   0.03963413471128882,
+   -0.2775152580767143,
+   0.368902424486672
+  ],
+  "recovered[full@5]": [
+   -0.009274868677418625,
+   -0.018952395528046815,
+   -0.001534739738186261
+  ],
+  "of_full_save[full@5]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@5]": [
+   -0.0025295061304528893,
+   -0.00970894968038464,
+   0.0036005283229337878
+  ],
+  "of_full_save[jspace@5]": [
+   0.27272689440999176,
+   -1.000004450490259,
+   0.7999994950293586
+  ],
+  "recovered[later@5]": [
+   -0.005902189816265388,
+   -0.012859074428438139,
+   1.5260321079610935e-09
+  ],
+  "of_full_save[later@5]": [
+   0.6363637072981265,
+   -6.417449144377433e-07,
+   1.666668785945923
+  ],
+  "recovered[rand25@5]": [
+   -0.0033726772529334833,
+   -0.010187187029258365,
+   0.0027102139283601803
+  ],
+  "of_full_save[rand25@5]": [
+   0.363636119306453,
+   -1.000000035762787,
+   0.7867857274716505
+  ],
+  "beats_partner[full@5]": [
+   -0.021341451784459557,
+   -0.039634143433919765,
+   -0.003048768857630288
+  ],
+  "beats_partner[jspace@5]": [
+   -5.815087295160061e-09,
+   -0.02134146922972144,
+   0.021341454764691795
+  ],
+  "recovered[full@3]": [
+   0.000843171926590471,
+   -0.00843922293829411,
+   0.009654648054927693
+  ],
+  "of_full_save[full@3]": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "recovered[jspace@3]": [
+   -0.002529506934562766,
+   -0.00990122985585468,
+   0.004032684013215121
+  ],
+  "of_full_save[jspace@3]": [
+   -2.9999895096025284,
+   -1048575.0,
+   8.000003457072694
+  ],
+  "recovered[later@3]": [
+   -0.001686340636741434,
+   -0.008174783353553648,
+   0.004314250307895241
+  ],
+  "of_full_save[later@3]": [
+   -1.9999961853100106,
+   -895658.0624999999,
+   6.000023126690395
+  ],
+  "recovered[rand25@3]": [
+   -0.002529510151002274,
+   -0.009813900660253444,
+   0.004078391314471707
+  ],
+  "of_full_save[rand25@3]": [
+   -2.999993324292518,
+   -1398100.3333333333,
+   6.999993681917771
+  ],
+  "beats_partner[full@3]": [
+   0.0060975493454351656,
+   -0.01829268590706151,
+   0.03048778452524325
+  ],
+  "beats_partner[jspace@3]": [
+   0.006097560975609756,
+   -0.01829268590706151,
+   0.030487807785592427
+  ]
+ },
+ "holds": {
+  "G5a": false,
+  "G5b": false
+ },
+ "rows": [
+  {
+   "kind": "bind",
+   "full": 0.875,
+   "lost": 0.125,
+   "save_full@5": 0.125,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.125,
+   "save_later@5": 0.125,
+   "save_rand25@5": 0.125,
+   "wrong_jspace@5": 0.125,
+   "save_full@3": 0.0,
+   "wrong_full@3": 0.0625,
+   "save_jspace@3": 0.0,
+   "save_later@3": 0.0,
+   "save_rand25@3": 0.0625,
+   "wrong_jspace@3": 0.0
+  },
+  {
+   "kind": "bind",
+   "full": 1.0,
+   "lost": 1.5625,
+   "save_full@5": 1.625,
+   "wrong_full@5": 1.6250004768371582,
+   "save_jspace@5": 1.5,
+   "save_later@5": 1.5625,
+   "save_rand25@5": 1.5625,
+   "wrong_jspace@5": 1.5624995231628418,
+   "save_full@3": 1.7500004768371582,
+   "wrong_full@3": 1.8125,
+   "save_jspace@3": 1.5624995231628418,
+   "save_later@3": 1.625,
+   "save_rand25@3": 1.6249995231628418,
+   "wrong_jspace@3": 1.5625
+  },
+  {
+   "kind": "bind",
+   "full": 3.0,
+   "lost": -0.5625,
+   "save_full@5": -0.5625,
+   "wrong_full@5": -0.5625,
+   "save_jspace@5": -0.5,
+   "save_later@5": -0.4375,
+   "save_rand25@5": -0.5,
+   "wrong_jspace@5": -0.5,
+   "save_full@3": -0.625,
+   "wrong_full@3": -0.6875,
+   "save_jspace@3": -0.5,
+   "save_later@3": -0.5,
+   "save_rand25@3": -0.5625,
+   "wrong_jspace@3": -0.4375
+  },
+  {
+   "kind": "bind",
+   "full": 2.0,
+   "lost": 1.0,
+   "save_full@5": 1.0625,
+   "wrong_full@5": 1.0625,
+   "save_jspace@5": 1.0625,
+   "save_later@5": 1.0,
+   "save_rand25@5": 1.0625,
+   "wrong_jspace@5": 1.0,
+   "save_full@3": 1.1875,
+   "wrong_full@3": 1.125,
+   "save_jspace@3": 1.0,
+   "save_later@3": 1.0,
+   "save_rand25@3": 0.9375,
+   "wrong_jspace@3": 1.0
+  },
+  {
+   "kind": "bind",
+   "full": 2.125,
+   "lost": 0.1875,
+   "save_full@5": 0.25,
+   "wrong_full@5": 0.1875,
+   "save_jspace@5": 0.1875,
+   "save_later@5": 0.1875,
+   "save_rand25@5": 0.1875,
+   "wrong_jspace@5": 0.1875,
+   "save_full@3": 0.1875,
+   "wrong_full@3": 0.1875,
+   "save_jspace@3": 0.1875,
+   "save_later@3": 0.125,
+   "save_rand25@3": 0.125,
+   "wrong_jspace@3": 0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 3.0,
+   "lost": 0.0,
+   "save_full@5": -0.0625,
+   "wrong_full@5": -0.0625,
+   "save_jspace@5": 0.0,
+   "save_later@5": -0.0625,
+   "save_rand25@5": 0.0625,
+   "wrong_jspace@5": 0.0,
+   "save_full@3": 0.0,
+   "wrong_full@3": 0.0,
+   "save_jspace@3": 0.0,
+   "save_later@3": 0.0625,
+   "save_rand25@3": 0.0625,
+   "wrong_jspace@3": 0.0625
+  },
+  {
+   "kind": "bind",
+   "full": 2.75,
+   "lost": -1.3125,
+   "save_full@5": -1.3125,
+   "wrong_full@5": -1.3124995231628418,
+   "save_jspace@5": -1.3125,
+   "save_later@5": -1.25,
+   "save_rand25@5": -1.3125,
+   "wrong_jspace@5": -1.3125,
+   "save_full@3": -1.0,
+   "wrong_full@3": -1.0,
+   "save_jspace@3": -1.3749995231628418,
+   "save_later@3": -1.3125,
+   "save_rand25@3": -1.25,
+   "wrong_jspace@3": -1.3750004768371582
+  },
+  {
+   "kind": "bind",
+   "full": 3.875,
+   "lost": 0.875,
+   "save_full@5": 0.9375,
+   "wrong_full@5": 0.9375,
+   "save_jspace@5": 0.875,
+   "save_later@5": 0.875,
+   "save_rand25@5": 0.9375,
+   "wrong_jspace@5": 0.9375,
+   "save_full@3": 0.875,
+   "wrong_full@3": 0.875,
+   "save_jspace@3": 0.9375,
+   "save_later@3": 1.0,
+   "save_rand25@3": 0.9375,
+   "wrong_jspace@3": 0.9375
+  },
+  {
+   "kind": "bind",
+   "full": 2.5,
+   "lost": -0.375,
+   "save_full@5": -0.4375,
+   "wrong_full@5": -0.375,
+   "save_jspace@5": -0.3125,
+   "save_later@5": -0.375,
+   "save_rand25@5": -0.375,
+   "wrong_jspace@5": -0.375,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.4375,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.375,
+   "wrong_jspace@3": -0.375
+  },
+  {
+   "kind": "bind",
+   "full": 3.375,
+   "lost": 0.625,
+   "save_full@5": 0.5,
+   "wrong_full@5": 0.5,
+   "save_jspace@5": 0.5625,
+   "save_later@5": 0.625,
+   "save_rand25@5": 0.5625,
+   "wrong_jspace@5": 0.5625,
+   "save_full@3": 0.4375,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.5,
+   "save_later@3": 0.5,
+   "save_rand25@3": 0.625,
+   "wrong_jspace@3": 0.5
+  },
+  {
+   "kind": "bind",
+   "full": -0.25,
+   "lost": 0.75,
+   "save_full@5": 0.6875,
+   "wrong_full@5": 0.6875,
+   "save_jspace@5": 0.6875004768371582,
+   "save_later@5": 0.75,
+   "save_rand25@5": 0.8125004768371582,
+   "wrong_jspace@5": 0.6875,
+   "save_full@3": 0.5625,
+   "wrong_full@3": 0.5625,
+   "save_jspace@3": 0.75,
+   "save_later@3": 0.6875,
+   "save_rand25@3": 0.6875,
+   "wrong_jspace@3": 0.75
+  },
+  {
+   "kind": "bind",
+   "full": 4.375,
+   "lost": -0.0625004768371582,
+   "save_full@5": -0.0625,
+   "wrong_full@5": -0.0625,
+   "save_jspace@5": -0.0624995231628418,
+   "save_later@5": -0.0625,
+   "save_rand25@5": -0.125,
+   "wrong_jspace@5": -0.0625,
+   "save_full@3": 0.0625,
+   "wrong_full@3": 0.0625,
+   "save_jspace@3": -0.125,
+   "save_later@3": -0.125,
+   "save_rand25@3": -0.0625,
+   "wrong_jspace@3": -0.125
+  },
+  {
+   "kind": "bind",
+   "full": 4.875,
+   "lost": -0.1875,
+   "save_full@5": 0.0,
+   "wrong_full@5": 0.0,
+   "save_jspace@5": -0.1875,
+   "save_later@5": -0.125,
+   "save_rand25@5": -0.1875,
+   "wrong_jspace@5": -0.125,
+   "save_full@3": 0.125,
+   "wrong_full@3": 0.125,
+   "save_jspace@3": -0.125,
+   "save_later@3": -0.1875,
+   "save_rand25@3": -0.1875,
+   "wrong_jspace@3": -0.125
+  },
+  {
+   "kind": "bind",
+   "full": 1.125,
+   "lost": -0.9375,
+   "save_full@5": -1.0625,
+   "wrong_full@5": -1.0,
+   "save_jspace@5": -0.9375,
+   "save_later@5": -1.0,
+   "save_rand25@5": -0.9375,
+   "wrong_jspace@5": -1.0,
+   "save_full@3": -1.125,
+   "wrong_full@3": -1.125,
+   "save_jspace@3": -1.0,
+   "save_later@3": -0.9375,
+   "save_rand25@3": -0.875,
+   "wrong_jspace@3": -0.9375
+  },
+  {
+   "kind": "bind",
+   "full": 1.625,
+   "lost": 0.125,
+   "save_full@5": 0.1875,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.0625,
+   "save_later@5": 0.0625,
+   "save_rand25@5": 0.0625,
+   "wrong_jspace@5": 0.0625,
+   "save_full@3": -0.125,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": 0.0625,
+   "save_later@3": 0.125,
+   "save_rand25@3": 0.0,
+   "wrong_jspace@3": 0.0625
+  },
+  {
+   "kind": "bind",
+   "full": 1.9999998807907104,
+   "lost": -0.75,
+   "save_full@5": -0.8125,
+   "wrong_full@5": -0.8125,
+   "save_jspace@5": -0.75,
+   "save_later@5": -0.6875,
+   "save_rand25@5": -0.75,
+   "wrong_jspace@5": -0.6875,
+   "save_full@3": -0.625,
+   "wrong_full@3": -0.5625,
+   "save_jspace@3": -0.75,
+   "save_later@3": -0.6875,
+   "save_rand25@3": -0.6875,
+   "wrong_jspace@3": -0.6875
+  },
+  {
+   "kind": "bind",
+   "full": 2.75,
+   "lost": -2.4375,
+   "save_full@5": -2.3125,
+   "wrong_full@5": -2.3125,
+   "save_jspace@5": -2.3125,
+   "save_later@5": -2.375,
+   "save_rand25@5": -2.3125,
+   "wrong_jspace@5": -2.3125,
+   "save_full@3": -2.3125,
+   "wrong_full@3": -2.375,
+   "save_jspace@3": -2.375,
+   "save_later@3": -2.3125,
+   "save_rand25@3": -2.3125,
+   "wrong_jspace@3": -2.375
+  },
+  {
+   "kind": "bind",
+   "full": 1.75,
+   "lost": 0.5,
+   "save_full@5": 0.6875004768371582,
+   "wrong_full@5": 0.6875,
+   "save_jspace@5": 0.5,
+   "save_later@5": 0.4375,
+   "save_rand25@5": 0.5,
+   "wrong_jspace@5": 0.5,
+   "save_full@3": 0.6875,
+   "wrong_full@3": 0.6875,
+   "save_jspace@3": 0.5625,
+   "save_later@3": 0.4999995231628418,
+   "save_rand25@3": 0.625,
+   "wrong_jspace@3": 0.5625
+  },
+  {
+   "kind": "bind",
+   "full": 6.25,
+   "lost": 0.9375,
+   "save_full@5": 0.8750004768371582,
+   "wrong_full@5": 0.875,
+   "save_jspace@5": 0.8749995231628418,
+   "save_later@5": 0.875,
+   "save_rand25@5": 0.9375,
+   "wrong_jspace@5": 0.875,
+   "save_full@3": 0.8125,
+   "wrong_full@3": 0.8125,
+   "save_jspace@3": 0.9375,
+   "save_later@3": 0.875,
+   "save_rand25@3": 0.8750004768371582,
+   "wrong_jspace@3": 1.0000004768371582
+  },
+  {
+   "kind": "bind",
+   "full": 1.0,
+   "lost": -0.25,
+   "save_full@5": -0.25,
+   "wrong_full@5": -0.1875,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.3125,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.25,
+   "save_full@3": -0.3125,
+   "wrong_full@3": -0.3125,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.1875,
+   "wrong_jspace@3": -0.3125
+  },
+  {
+   "kind": "bind",
+   "full": 2.125,
+   "lost": 0.375,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.4375,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.3125,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.3125,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.3125,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.375,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "bind",
+   "full": 3.375,
+   "lost": -0.625,
+   "save_full@5": -0.5,
+   "wrong_full@5": -0.5,
+   "save_jspace@5": -0.5625,
+   "save_later@5": -0.5625,
+   "save_rand25@5": -0.5625,
+   "wrong_jspace@5": -0.5625,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.4375,
+   "save_later@3": -0.5625,
+   "save_rand25@3": -0.5,
+   "wrong_jspace@3": -0.5
+  },
+  {
+   "kind": "bind",
+   "full": 2.25,
+   "lost": 1.0,
+   "save_full@5": 1.0,
+   "wrong_full@5": 0.9374995231628418,
+   "save_jspace@5": 1.0,
+   "save_later@5": 1.0,
+   "save_rand25@5": 1.0625,
+   "wrong_jspace@5": 1.0,
+   "save_full@3": 0.9375,
+   "wrong_full@3": 0.875,
+   "save_jspace@3": 0.9999995231628418,
+   "save_later@3": 0.9999995231628418,
+   "save_rand25@3": 1.0,
+   "wrong_jspace@3": 1.0000004768371582
+  },
+  {
+   "kind": "bind",
+   "full": 2.875,
+   "lost": 0.8125,
+   "save_full@5": 0.875,
+   "wrong_full@5": 0.8125,
+   "save_jspace@5": 0.8125,
+   "save_later@5": 0.8125,
+   "save_rand25@5": 0.8125,
+   "wrong_jspace@5": 0.875,
+   "save_full@3": 0.9375,
+   "wrong_full@3": 1.0,
+   "save_jspace@3": 0.875,
+   "save_later@3": 0.875,
+   "save_rand25@3": 0.75,
+   "wrong_jspace@3": 0.875
+  },
+  {
+   "kind": "bind",
+   "full": 1.875,
+   "lost": -1.3125,
+   "save_full@5": -1.2499995231628418,
+   "wrong_full@5": -1.3124995231628418,
+   "save_jspace@5": -1.3125,
+   "save_later@5": -1.3125004768371582,
+   "save_rand25@5": -1.25,
+   "wrong_jspace@5": -1.3125,
+   "save_full@3": -1.1875,
+   "wrong_full@3": -1.1875,
+   "save_jspace@3": -1.25,
+   "save_later@3": -1.25,
+   "save_rand25@3": -1.3125,
+   "wrong_jspace@3": -1.25
+  },
+  {
+   "kind": "bind",
+   "full": 4.875,
+   "lost": 1.375,
+   "save_full@5": 1.25,
+   "wrong_full@5": 1.25,
+   "save_jspace@5": 1.2499995231628418,
+   "save_later@5": 1.3125,
+   "save_rand25@5": 1.375,
+   "wrong_jspace@5": 1.3125004768371582,
+   "save_full@3": 1.2499995231628418,
+   "wrong_full@3": 1.25,
+   "save_jspace@3": 1.3749995231628418,
+   "save_later@3": 1.3125,
+   "save_rand25@3": 1.375,
+   "wrong_jspace@3": 1.3125004768371582
+  },
+  {
+   "kind": "bind",
+   "full": 1.5,
+   "lost": 0.3125,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.375,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.3125,
+   "wrong_jspace@5": 0.3125,
+   "save_full@3": 0.5625,
+   "wrong_full@3": 0.5,
+   "save_jspace@3": 0.3125,
+   "save_later@3": 0.3125,
+   "save_rand25@3": 0.3125,
+   "wrong_jspace@3": 0.3125
+  },
+  {
+   "kind": "bind",
+   "full": 4.5,
+   "lost": 0.5,
+   "save_full@5": 0.4375,
+   "wrong_full@5": 0.375,
+   "save_jspace@5": 0.4375,
+   "save_later@5": 0.4375,
+   "save_rand25@5": 0.5,
+   "wrong_jspace@5": 0.4375,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.4375,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.5,
+   "wrong_jspace@3": 0.4375
+  },
+  {
+   "kind": "bind",
+   "full": 2.25,
+   "lost": 0.4375,
+   "save_full@5": 0.4375,
+   "wrong_full@5": 0.4375,
+   "save_jspace@5": 0.4375,
+   "save_later@5": 0.4375,
+   "save_rand25@5": 0.4375,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.4375,
+   "wrong_full@3": 0.4375,
+   "save_jspace@3": 0.4375,
+   "save_later@3": 0.5,
+   "save_rand25@3": 0.4375,
+   "wrong_jspace@3": 0.4375
+  },
+  {
+   "kind": "bind",
+   "full": 2.0,
+   "lost": -0.4375,
+   "save_full@5": -0.5,
+   "wrong_full@5": -0.5625,
+   "save_jspace@5": -0.4375,
+   "save_later@5": -0.4375,
+   "save_rand25@5": -0.375,
+   "wrong_jspace@5": -0.4375,
+   "save_full@3": -0.4375,
+   "wrong_full@3": -0.5,
+   "save_jspace@3": -0.5,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.4375,
+   "wrong_jspace@3": -0.4375
+  },
+  {
+   "kind": "bind",
+   "full": 5.75,
+   "lost": 0.1875,
+   "save_full@5": 0.1875,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.1875,
+   "save_later@5": 0.25,
+   "save_rand25@5": 0.1875,
+   "wrong_jspace@5": 0.1875,
+   "save_full@3": 0.125,
+   "wrong_full@3": 0.125,
+   "save_jspace@3": 0.25,
+   "save_later@3": 0.1875,
+   "save_rand25@3": 0.25,
+   "wrong_jspace@3": 0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 2.5,
+   "lost": 0.3125,
+   "save_full@5": 0.25,
+   "wrong_full@5": 0.25,
+   "save_jspace@5": 0.3125,
+   "save_later@5": 0.3125,
+   "save_rand25@5": 0.25,
+   "wrong_jspace@5": 0.3125,
+   "save_full@3": 0.4375,
+   "wrong_full@3": 0.4375,
+   "save_jspace@3": 0.375,
+   "save_later@3": 0.3125,
+   "save_rand25@3": 0.3125,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "bind",
+   "full": 4.125,
+   "lost": -1.5625,
+   "save_full@5": -1.5,
+   "wrong_full@5": -1.5624995231628418,
+   "save_jspace@5": -1.4999995231628418,
+   "save_later@5": -1.5624995231628418,
+   "save_rand25@5": -1.5625,
+   "wrong_jspace@5": -1.5,
+   "save_full@3": -1.5625,
+   "wrong_full@3": -1.5,
+   "save_jspace@3": -1.5625,
+   "save_later@3": -1.5,
+   "save_rand25@3": -1.5,
+   "wrong_jspace@3": -1.625
+  },
+  {
+   "kind": "bind",
+   "full": 4.625,
+   "lost": -0.4375,
+   "save_full@5": -0.5,
+   "wrong_full@5": -0.5625,
+   "save_jspace@5": -0.4375,
+   "save_later@5": -0.5,
+   "save_rand25@5": -0.5,
+   "wrong_jspace@5": -0.5,
+   "save_full@3": -0.5,
+   "wrong_full@3": -0.4375004768371582,
+   "save_jspace@3": -0.4375,
+   "save_later@3": -0.5,
+   "save_rand25@3": -0.375,
+   "wrong_jspace@3": -0.5
+  },
+  {
+   "kind": "bind",
+   "full": 3.875,
+   "lost": 0.5,
+   "save_full@5": 0.4375,
+   "wrong_full@5": 0.5,
+   "save_jspace@5": 0.5625,
+   "save_later@5": 0.5625,
+   "save_rand25@5": 0.5,
+   "wrong_jspace@5": 0.5625,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.625,
+   "save_later@3": 0.5625,
+   "save_rand25@3": 0.5625,
+   "wrong_jspace@3": 0.5
+  },
+  {
+   "kind": "bind",
+   "full": 2.25,
+   "lost": 0.375,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.3125,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.375,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.4375,
+   "save_jspace@3": 0.375,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.375,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "bind",
+   "full": 0.75,
+   "lost": -0.1875,
+   "save_full@5": -0.0625,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.125,
+   "save_later@5": -0.125,
+   "save_rand25@5": -0.125,
+   "wrong_jspace@5": -0.1875,
+   "save_full@3": 0.0625,
+   "wrong_full@3": 0.0625,
+   "save_jspace@3": -0.1875,
+   "save_later@3": -0.1875,
+   "save_rand25@3": -0.1875,
+   "wrong_jspace@3": -0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 3.75,
+   "lost": 1.1875,
+   "save_full@5": 1.0625,
+   "wrong_full@5": 1.0625,
+   "save_jspace@5": 1.125,
+   "save_later@5": 1.1875,
+   "save_rand25@5": 1.1875,
+   "wrong_jspace@5": 1.125,
+   "save_full@3": 0.75,
+   "wrong_full@3": 0.75,
+   "save_jspace@3": 1.1875,
+   "save_later@3": 1.25,
+   "save_rand25@3": 1.125,
+   "wrong_jspace@3": 1.1875
+  },
+  {
+   "kind": "bind",
+   "full": 2.125,
+   "lost": 0.375,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.4375,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.3125,
+   "save_rand25@5": 0.375,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.25,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.375,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.375,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "bind",
+   "full": 3.25,
+   "lost": -0.625,
+   "save_full@5": -0.5,
+   "wrong_full@5": -0.5,
+   "save_jspace@5": -0.5,
+   "save_later@5": -0.5625,
+   "save_rand25@5": -0.625,
+   "wrong_jspace@5": -0.5625,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.5,
+   "save_later@3": -0.5,
+   "save_rand25@3": -0.5625,
+   "wrong_jspace@3": -0.4375
+  },
+  {
+   "kind": "bind",
+   "full": 3.25,
+   "lost": 0.125,
+   "save_full@5": 0.3125,
+   "wrong_full@5": 0.3125,
+   "save_jspace@5": 0.1874995231628418,
+   "save_later@5": 0.1875,
+   "save_rand25@5": 0.1875,
+   "wrong_jspace@5": 0.1875,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.1875,
+   "save_later@3": 0.1875,
+   "save_rand25@3": 0.1875,
+   "wrong_jspace@3": 0.25
+  },
+  {
+   "kind": "bind",
+   "full": 3.25,
+   "lost": -1.125,
+   "save_full@5": -1.0625,
+   "wrong_full@5": -1.125,
+   "save_jspace@5": -1.1875,
+   "save_later@5": -1.125,
+   "save_rand25@5": -1.1875,
+   "wrong_jspace@5": -1.125,
+   "save_full@3": -0.9375,
+   "wrong_full@3": -0.9375,
+   "save_jspace@3": -1.125,
+   "save_later@3": -1.125,
+   "save_rand25@3": -1.0625,
+   "wrong_jspace@3": -1.125
+  },
+  {
+   "kind": "bind",
+   "full": 2.0,
+   "lost": -0.25,
+   "save_full@5": -0.3125,
+   "wrong_full@5": -0.3125,
+   "save_jspace@5": -0.3125,
+   "save_later@5": -0.3125,
+   "save_rand25@5": -0.3125,
+   "wrong_jspace@5": -0.25,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.3125,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.3125,
+   "wrong_jspace@3": -0.3125
+  },
+  {
+   "kind": "bind",
+   "full": 0.25,
+   "lost": -0.1875,
+   "save_full@5": -0.1875,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.125,
+   "save_later@5": -0.125,
+   "save_rand25@5": -0.125,
+   "wrong_jspace@5": -0.1875,
+   "save_full@3": 0.0625,
+   "wrong_full@3": 0.0,
+   "save_jspace@3": -0.1875,
+   "save_later@3": -0.1875,
+   "save_rand25@3": -0.125,
+   "wrong_jspace@3": -0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 3.5,
+   "lost": 2.125,
+   "save_full@5": 2.000000476837158,
+   "wrong_full@5": 2.0625,
+   "save_jspace@5": 2.125,
+   "save_later@5": 2.125,
+   "save_rand25@5": 2.1875,
+   "wrong_jspace@5": 2.1875,
+   "save_full@3": 2.124999523162842,
+   "wrong_full@3": 2.062500476837158,
+   "save_jspace@3": 2.062500476837158,
+   "save_later@3": 2.125,
+   "save_rand25@3": 2.125000476837158,
+   "wrong_jspace@3": 2.062499523162842
+  },
+  {
+   "kind": "bind",
+   "full": 2.875,
+   "lost": -0.1875,
+   "save_full@5": -0.125,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.1875,
+   "save_rand25@5": -0.1875,
+   "wrong_jspace@5": -0.1875,
+   "save_full@3": -0.0625,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": -0.1875,
+   "save_later@3": -0.1875,
+   "save_rand25@3": -0.1875,
+   "wrong_jspace@3": -0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 1.375,
+   "lost": -0.1875,
+   "save_full@5": -0.1875,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.1875,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.125,
+   "save_full@3": -0.1875,
+   "wrong_full@3": -0.1875,
+   "save_jspace@3": -0.1875,
+   "save_later@3": -0.1875,
+   "save_rand25@3": -0.1875,
+   "wrong_jspace@3": -0.1875
+  },
+  {
+   "kind": "bind",
+   "full": 1.375,
+   "lost": -0.5625,
+   "save_full@5": -0.5625,
+   "wrong_full@5": -0.5,
+   "save_jspace@5": -0.5,
+   "save_later@5": -0.5,
+   "save_rand25@5": -0.5625,
+   "wrong_jspace@5": -0.5,
+   "save_full@3": -0.6875,
+   "wrong_full@3": -0.5625,
+   "save_jspace@3": -0.5625,
+   "save_later@3": -0.5,
+   "save_rand25@3": -0.5625,
+   "wrong_jspace@3": -0.5625
+  },
+  {
+   "kind": "arith",
+   "full": 8.875,
+   "lost": 1.75,
+   "save_full@5": 1.75,
+   "wrong_full@5": 1.75,
+   "save_jspace@5": 1.75,
+   "save_later@5": 1.75,
+   "save_rand25@5": 1.75,
+   "wrong_jspace@5": 1.75,
+   "save_full@3": 1.75,
+   "wrong_full@3": 1.625,
+   "save_jspace@3": 1.75,
+   "save_later@3": 1.75,
+   "save_rand25@3": 1.75,
+   "wrong_jspace@3": 1.75
+  },
+  {
+   "kind": "arith",
+   "full": 1.375,
+   "lost": -1.625,
+   "save_full@5": -1.625,
+   "wrong_full@5": -1.625,
+   "save_jspace@5": -1.625,
+   "save_later@5": -1.5,
+   "save_rand25@5": -1.625,
+   "wrong_jspace@5": -1.5,
+   "save_full@3": -1.5,
+   "wrong_full@3": -1.5,
+   "save_jspace@3": -1.625,
+   "save_later@3": -1.5,
+   "save_rand25@3": -1.5,
+   "wrong_jspace@3": -1.5
+  },
+  {
+   "kind": "arith",
+   "full": 5.125,
+   "lost": 0.25,
+   "save_full@5": 0.125,
+   "wrong_full@5": 0.25,
+   "save_jspace@5": 0.125,
+   "save_later@5": 0.25,
+   "save_rand25@5": 0.125,
+   "wrong_jspace@5": 0.125,
+   "save_full@3": 0.25,
+   "wrong_full@3": 0.125,
+   "save_jspace@3": 0.25,
+   "save_later@3": 0.25,
+   "save_rand25@3": 0.125,
+   "wrong_jspace@3": 0.25
+  },
+  {
+   "kind": "arith",
+   "full": 5.875,
+   "lost": -0.25,
+   "save_full@5": -0.25,
+   "wrong_full@5": -0.25,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.25,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.25,
+   "save_full@3": -0.125,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.375,
+   "wrong_jspace@3": -0.25
+  },
+  {
+   "kind": "arith",
+   "full": 2.875,
+   "lost": 1.625,
+   "save_full@5": 1.4999998807907104,
+   "wrong_full@5": 1.5,
+   "save_jspace@5": 1.5,
+   "save_later@5": 1.5,
+   "save_rand25@5": 1.5,
+   "wrong_jspace@5": 1.6250001192092896,
+   "save_full@3": 1.5000001192092896,
+   "wrong_full@3": 1.5,
+   "save_jspace@3": 1.5,
+   "save_later@3": 1.5,
+   "save_rand25@3": 1.4999998807907104,
+   "wrong_jspace@3": 1.5
+  },
+  {
+   "kind": "arith",
+   "full": 1.875,
+   "lost": -1.6249998807907104,
+   "save_full@5": -1.6249998807907104,
+   "wrong_full@5": -1.625,
+   "save_jspace@5": -1.6249998807907104,
+   "save_later@5": -1.6249998807907104,
+   "save_rand25@5": -1.625,
+   "wrong_jspace@5": -1.625,
+   "save_full@3": -1.625,
+   "wrong_full@3": -1.625,
+   "save_jspace@3": -1.625,
+   "save_later@3": -1.625,
+   "save_rand25@3": -1.625,
+   "wrong_jspace@3": -1.6249998807907104
+  },
+  {
+   "kind": "arith",
+   "full": 7.5,
+   "lost": 0.75,
+   "save_full@5": 0.75,
+   "wrong_full@5": 0.75,
+   "save_jspace@5": 0.75,
+   "save_later@5": 0.75,
+   "save_rand25@5": 0.75,
+   "wrong_jspace@5": 0.875,
+   "save_full@3": 0.75,
+   "wrong_full@3": 0.75,
+   "save_jspace@3": 0.75,
+   "save_later@3": 0.75,
+   "save_rand25@3": 0.75,
+   "wrong_jspace@3": 0.875
+  },
+  {
+   "kind": "arith",
+   "full": 3.375,
+   "lost": -0.75,
+   "save_full@5": -0.75,
+   "wrong_full@5": -0.75,
+   "save_jspace@5": -0.75,
+   "save_later@5": -0.75,
+   "save_rand25@5": -0.75,
+   "wrong_jspace@5": -0.875,
+   "save_full@3": -0.75,
+   "wrong_full@3": -0.75,
+   "save_jspace@3": -0.875,
+   "save_later@3": -0.75,
+   "save_rand25@3": -0.75,
+   "wrong_jspace@3": -0.75
+  },
+  {
+   "kind": "arith",
+   "full": 7.125,
+   "lost": -0.125,
+   "save_full@5": -0.125,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.125,
+   "save_later@5": -0.125,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.125,
+   "save_full@3": -0.125,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": -0.125,
+   "save_later@3": -0.125,
+   "save_rand25@3": -0.125,
+   "wrong_jspace@3": -0.125
+  },
+  {
+   "kind": "arith",
+   "full": 0.125,
+   "lost": 0.125,
+   "save_full@5": 0.125,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.125,
+   "save_later@5": 0.125,
+   "save_rand25@5": 0.125,
+   "wrong_jspace@5": 0.125,
+   "save_full@3": 0.0,
+   "wrong_full@3": 0.0,
+   "save_jspace@3": 0.125,
+   "save_later@3": 0.125,
+   "save_rand25@3": 0.125,
+   "wrong_jspace@3": 0.125
+  },
+  {
+   "kind": "arith",
+   "full": 4.875,
+   "lost": 0.125,
+   "save_full@5": 0.125,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.125,
+   "save_later@5": 0.125,
+   "save_rand25@5": 0.125,
+   "wrong_jspace@5": 0.125,
+   "save_full@3": 0.125,
+   "wrong_full@3": 0.125,
+   "save_jspace@3": 0.125,
+   "save_later@3": 0.125,
+   "save_rand25@3": 0.125,
+   "wrong_jspace@3": 0.125
+  },
+  {
+   "kind": "arith",
+   "full": 5.75,
+   "lost": -0.375,
+   "save_full@5": -0.37499988079071045,
+   "wrong_full@5": -0.375,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.25,
+   "save_rand25@5": -0.37499988079071045,
+   "wrong_jspace@5": -0.37500011920928955,
+   "save_full@3": -0.25,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.25,
+   "wrong_jspace@3": -0.375
+  },
+  {
+   "kind": "arith",
+   "full": -1.125,
+   "lost": -0.375,
+   "save_full@5": -0.5,
+   "wrong_full@5": -0.375,
+   "save_jspace@5": -0.5,
+   "save_later@5": -0.375,
+   "save_rand25@5": -0.5,
+   "wrong_jspace@5": -0.375,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.375,
+   "save_later@3": -0.5,
+   "save_rand25@3": -0.5,
+   "wrong_jspace@3": -0.375
+  },
+  {
+   "kind": "arith",
+   "full": 6.5,
+   "lost": 0.375,
+   "save_full@5": 0.25,
+   "wrong_full@5": 0.375,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.25,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.25,
+   "save_jspace@3": 0.375,
+   "save_later@3": 0.25,
+   "save_rand25@3": 0.375,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "arith",
+   "full": 6.875,
+   "lost": 0.75,
+   "save_full@5": 0.75,
+   "wrong_full@5": 0.75,
+   "save_jspace@5": 0.75,
+   "save_later@5": 0.75,
+   "save_rand25@5": 0.75,
+   "wrong_jspace@5": 0.75,
+   "save_full@3": 0.75,
+   "wrong_full@3": 0.75,
+   "save_jspace@3": 0.75,
+   "save_later@3": 0.75,
+   "save_rand25@3": 0.75,
+   "wrong_jspace@3": 0.75
+  },
+  {
+   "kind": "arith",
+   "full": 5.125,
+   "lost": -0.875,
+   "save_full@5": -0.75,
+   "wrong_full@5": -0.75,
+   "save_jspace@5": -0.75,
+   "save_later@5": -0.875,
+   "save_rand25@5": -0.75,
+   "wrong_jspace@5": -0.75,
+   "save_full@3": -0.75,
+   "wrong_full@3": -0.75,
+   "save_jspace@3": -0.75,
+   "save_later@3": -0.75,
+   "save_rand25@3": -0.75,
+   "wrong_jspace@3": -0.875
+  },
+  {
+   "kind": "arith",
+   "full": -4.125,
+   "lost": 0.375,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.375,
+   "save_jspace@5": 0.5,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.375,
+   "wrong_jspace@5": 0.5,
+   "save_full@3": 0.5,
+   "wrong_full@3": 0.5,
+   "save_jspace@3": 0.5,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.5,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "arith",
+   "full": 2.0,
+   "lost": -0.375,
+   "save_full@5": -0.375,
+   "wrong_full@5": -0.25,
+   "save_jspace@5": -0.375,
+   "save_later@5": -0.375,
+   "save_rand25@5": -0.375,
+   "wrong_jspace@5": -0.375,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.25,
+   "save_jspace@3": -0.375,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.375,
+   "wrong_jspace@3": -0.25
+  },
+  {
+   "kind": "arith",
+   "full": 7.5,
+   "lost": 0.875,
+   "save_full@5": 0.625,
+   "wrong_full@5": 0.75,
+   "save_jspace@5": 0.75,
+   "save_later@5": 0.75,
+   "save_rand25@5": 0.75,
+   "wrong_jspace@5": 0.75,
+   "save_full@3": 0.625,
+   "wrong_full@3": 0.625,
+   "save_jspace@3": 0.75,
+   "save_later@3": 0.75,
+   "save_rand25@3": 0.75,
+   "wrong_jspace@3": 0.75
+  },
+  {
+   "kind": "arith",
+   "full": 4.375,
+   "lost": -0.875,
+   "save_full@5": -0.75,
+   "wrong_full@5": -0.875,
+   "save_jspace@5": -0.875,
+   "save_later@5": -0.875,
+   "save_rand25@5": -0.75,
+   "wrong_jspace@5": -0.875,
+   "save_full@3": -0.75,
+   "wrong_full@3": -0.875,
+   "save_jspace@3": -0.75,
+   "save_later@3": -0.875,
+   "save_rand25@3": -0.875,
+   "wrong_jspace@3": -0.875
+  },
+  {
+   "kind": "arith",
+   "full": 5.25,
+   "lost": 0.25,
+   "save_full@5": 0.25,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.25,
+   "save_later@5": 0.125,
+   "save_rand25@5": 0.25,
+   "wrong_jspace@5": 0.25,
+   "save_full@3": 0.125,
+   "wrong_full@3": 0.125,
+   "save_jspace@3": 0.25,
+   "save_later@3": 0.25,
+   "save_rand25@3": 0.25000011920928955,
+   "wrong_jspace@3": 0.25
+  },
+  {
+   "kind": "arith",
+   "full": 0.25,
+   "lost": -0.25,
+   "save_full@5": -0.25,
+   "wrong_full@5": -0.25,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.25,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.125,
+   "save_full@3": -0.125,
+   "wrong_full@3": -0.12500011920928955,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.125,
+   "wrong_jspace@3": -0.125
+  },
+  {
+   "kind": "arith",
+   "full": -0.5,
+   "lost": -2.5,
+   "save_full@5": -2.375,
+   "wrong_full@5": -2.375,
+   "save_jspace@5": -2.375,
+   "save_later@5": -2.375,
+   "save_rand25@5": -2.375,
+   "wrong_jspace@5": -2.5,
+   "save_full@3": -2.375,
+   "wrong_full@3": -2.375,
+   "save_jspace@3": -2.375,
+   "save_later@3": -2.375,
+   "save_rand25@3": -2.5,
+   "wrong_jspace@3": -2.375
+  },
+  {
+   "kind": "arith",
+   "full": 3.875,
+   "lost": 2.5,
+   "save_full@5": 2.25,
+   "wrong_full@5": 2.25,
+   "save_jspace@5": 2.375,
+   "save_later@5": 2.375,
+   "save_rand25@5": 2.375,
+   "wrong_jspace@5": 2.375,
+   "save_full@3": 2.375,
+   "wrong_full@3": 2.375,
+   "save_jspace@3": 2.5,
+   "save_later@3": 2.375,
+   "save_rand25@3": 2.375,
+   "wrong_jspace@3": 2.375
+  },
+  {
+   "kind": "arith",
+   "full": 2.0,
+   "lost": -1.0,
+   "save_full@5": -1.0,
+   "wrong_full@5": -1.0,
+   "save_jspace@5": -1.0,
+   "save_later@5": -1.0,
+   "save_rand25@5": -1.0,
+   "wrong_jspace@5": -0.9999998807907104,
+   "save_full@3": -1.125,
+   "wrong_full@3": -1.0,
+   "save_jspace@3": -1.0000001192092896,
+   "save_later@3": -1.0,
+   "save_rand25@3": -1.0,
+   "wrong_jspace@3": -1.125
+  },
+  {
+   "kind": "arith",
+   "full": 0.25,
+   "lost": 1.2499998807907104,
+   "save_full@5": 1.125,
+   "wrong_full@5": 1.1249998807907104,
+   "save_jspace@5": 1.2500001192092896,
+   "save_later@5": 1.1250001192092896,
+   "save_rand25@5": 1.125,
+   "wrong_jspace@5": 1.25,
+   "save_full@3": 1.25,
+   "wrong_full@3": 1.25,
+   "save_jspace@3": 1.125,
+   "save_later@3": 1.2499998807907104,
+   "save_rand25@3": 1.1249998807907104,
+   "wrong_jspace@3": 1.125
+  },
+  {
+   "kind": "arith",
+   "full": 3.5,
+   "lost": 1.3749998807907104,
+   "save_full@5": 1.375,
+   "wrong_full@5": 1.5,
+   "save_jspace@5": 1.5,
+   "save_later@5": 1.3749998807907104,
+   "save_rand25@5": 1.5000001192092896,
+   "wrong_jspace@5": 1.3750001192092896,
+   "save_full@3": 1.4999998807907104,
+   "wrong_full@3": 1.5,
+   "save_jspace@3": 1.375,
+   "save_later@3": 1.5,
+   "save_rand25@3": 1.375,
+   "wrong_jspace@3": 1.5
+  },
+  {
+   "kind": "arith",
+   "full": 4.875,
+   "lost": -1.3750001192092896,
+   "save_full@5": -1.3749998807907104,
+   "wrong_full@5": -1.25,
+   "save_jspace@5": -1.25,
+   "save_later@5": -1.375,
+   "save_rand25@5": -1.3750001192092896,
+   "wrong_jspace@5": -1.3750001192092896,
+   "save_full@3": -1.25,
+   "wrong_full@3": -1.3749998807907104,
+   "save_jspace@3": -1.375,
+   "save_later@3": -1.3749998807907104,
+   "save_rand25@3": -1.375,
+   "wrong_jspace@3": -1.3749998807907104
+  },
+  {
+   "kind": "arith",
+   "full": -0.9999999403953552,
+   "lost": 1.25,
+   "save_full@5": 1.1250001192092896,
+   "wrong_full@5": 1.125,
+   "save_jspace@5": 1.2499998807907104,
+   "save_later@5": 1.2500001192092896,
+   "save_rand25@5": 1.125,
+   "wrong_jspace@5": 1.2500001192092896,
+   "save_full@3": 1.125,
+   "wrong_full@3": 1.125,
+   "save_jspace@3": 1.25,
+   "save_later@3": 1.25,
+   "save_rand25@3": 1.1250001192092896,
+   "wrong_jspace@3": 1.2499998807907104
+  },
+  {
+   "kind": "arith",
+   "full": 3.5,
+   "lost": -1.1250001192092896,
+   "save_full@5": -1.125,
+   "wrong_full@5": -1.1250001192092896,
+   "save_jspace@5": -1.25,
+   "save_later@5": -1.125,
+   "save_rand25@5": -1.1249998807907104,
+   "wrong_jspace@5": -1.125,
+   "save_full@3": -1.125,
+   "wrong_full@3": -1.0,
+   "save_jspace@3": -1.25,
+   "save_later@3": -1.125,
+   "save_rand25@3": -1.125,
+   "wrong_jspace@3": -1.1250001192092896
+  },
+  {
+   "kind": "arith",
+   "full": 4.0,
+   "lost": -1.7500001192092896,
+   "save_full@5": -1.625,
+   "wrong_full@5": -1.625,
+   "save_jspace@5": -1.625,
+   "save_later@5": -1.625,
+   "save_rand25@5": -1.625,
+   "wrong_jspace@5": -1.625,
+   "save_full@3": -1.5000001192092896,
+   "wrong_full@3": -1.5,
+   "save_jspace@3": -1.7499998807907104,
+   "save_later@3": -1.6250001192092896,
+   "save_rand25@3": -1.625,
+   "wrong_jspace@3": -1.7500001192092896
+  },
+  {
+   "kind": "arith",
+   "full": 2.875,
+   "lost": 1.75,
+   "save_full@5": 1.6250001192092896,
+   "wrong_full@5": 1.6250001192092896,
+   "save_jspace@5": 1.75,
+   "save_later@5": 1.6249998807907104,
+   "save_rand25@5": 1.75,
+   "wrong_jspace@5": 1.625,
+   "save_full@3": 1.625,
+   "wrong_full@3": 1.7500001192092896,
+   "save_jspace@3": 1.75,
+   "save_later@3": 1.75,
+   "save_rand25@3": 1.75,
+   "wrong_jspace@3": 1.7500001192092896
+  },
+  {
+   "kind": "arith",
+   "full": -2.125,
+   "lost": -0.5,
+   "save_full@5": -0.375,
+   "wrong_full@5": -0.5,
+   "save_jspace@5": -0.5,
+   "save_later@5": -0.5,
+   "save_rand25@5": -0.5,
+   "wrong_jspace@5": -0.5,
+   "save_full@3": -0.375,
+   "wrong_full@3": -0.5,
+   "save_jspace@3": -0.5,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.5,
+   "wrong_jspace@3": -0.5
+  },
+  {
+   "kind": "arith",
+   "full": 5.5,
+   "lost": 0.625,
+   "save_full@5": 0.5,
+   "wrong_full@5": 0.5,
+   "save_jspace@5": 0.5,
+   "save_later@5": 0.5,
+   "save_rand25@5": 0.625,
+   "wrong_jspace@5": 0.5,
+   "save_full@3": 0.5,
+   "wrong_full@3": 0.5,
+   "save_jspace@3": 0.625,
+   "save_later@3": 0.5,
+   "save_rand25@3": 0.5,
+   "wrong_jspace@3": 0.5
+  },
+  {
+   "kind": "arith",
+   "full": 2.25,
+   "lost": 1.125,
+   "save_full@5": 1.125,
+   "wrong_full@5": 1.125,
+   "save_jspace@5": 1.125,
+   "save_later@5": 1.1249998807907104,
+   "save_rand25@5": 1.125,
+   "wrong_jspace@5": 1.125,
+   "save_full@3": 1.125,
+   "wrong_full@3": 1.25,
+   "save_jspace@3": 1.1250001192092896,
+   "save_later@3": 1.125,
+   "save_rand25@3": 1.2499998807907104,
+   "wrong_jspace@3": 1.125
+  },
+  {
+   "kind": "arith",
+   "full": 4.25,
+   "lost": -1.0,
+   "save_full@5": -1.0,
+   "wrong_full@5": -1.0000001192092896,
+   "save_jspace@5": -1.0,
+   "save_later@5": -0.9999998807907104,
+   "save_rand25@5": -1.0,
+   "wrong_jspace@5": -1.1249998807907104,
+   "save_full@3": -1.0,
+   "wrong_full@3": -1.0,
+   "save_jspace@3": -0.875,
+   "save_later@3": -1.0000001192092896,
+   "save_rand25@3": -1.0,
+   "wrong_jspace@3": -1.0
+  },
+  {
+   "kind": "arith",
+   "full": 3.0,
+   "lost": -0.25,
+   "save_full@5": -0.25,
+   "wrong_full@5": -0.25,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.25,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.25,
+   "save_full@3": -0.125,
+   "wrong_full@3": -0.25,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.25,
+   "wrong_jspace@3": -0.25
+  },
+  {
+   "kind": "arith",
+   "full": 1.125,
+   "lost": 0.25,
+   "save_full@5": 0.25,
+   "wrong_full@5": 0.25,
+   "save_jspace@5": 0.25,
+   "save_later@5": 0.25,
+   "save_rand25@5": 0.25,
+   "wrong_jspace@5": 0.25,
+   "save_full@3": 0.25,
+   "wrong_full@3": 0.25,
+   "save_jspace@3": 0.25,
+   "save_later@3": 0.25,
+   "save_rand25@3": 0.25,
+   "wrong_jspace@3": 0.25
+  },
+  {
+   "kind": "arith",
+   "full": 0.75,
+   "lost": 1.0,
+   "save_full@5": 1.0,
+   "wrong_full@5": 1.0,
+   "save_jspace@5": 1.0000001192092896,
+   "save_later@5": 1.0,
+   "save_rand25@5": 1.0,
+   "wrong_jspace@5": 1.0,
+   "save_full@3": 1.1249998807907104,
+   "wrong_full@3": 1.0,
+   "save_jspace@3": 1.125,
+   "save_later@3": 0.9999998807907104,
+   "save_rand25@3": 0.9999998807907104,
+   "wrong_jspace@3": 0.9999998807907104
+  },
+  {
+   "kind": "arith",
+   "full": 0.25,
+   "lost": -1.125,
+   "save_full@5": -1.375,
+   "wrong_full@5": -1.25,
+   "save_jspace@5": -1.25,
+   "save_later@5": -1.25,
+   "save_rand25@5": -1.2500001192092896,
+   "wrong_jspace@5": -1.2499998807907104,
+   "save_full@3": -1.25,
+   "wrong_full@3": -1.25,
+   "save_jspace@3": -1.25,
+   "save_later@3": -1.25,
+   "save_rand25@3": -1.1249998807907104,
+   "wrong_jspace@3": -1.25
+  },
+  {
+   "kind": "arith",
+   "full": 1.8750001192092896,
+   "lost": 1.2499998807907104,
+   "save_full@5": 1.1249998807907104,
+   "wrong_full@5": 1.25,
+   "save_jspace@5": 1.2499998807907104,
+   "save_later@5": 1.2499998807907104,
+   "save_rand25@5": 1.25,
+   "wrong_jspace@5": 1.2500001192092896,
+   "save_full@3": 1.25,
+   "wrong_full@3": 1.2500001192092896,
+   "save_jspace@3": 1.375,
+   "save_later@3": 1.3749998807907104,
+   "save_rand25@3": 1.2499998807907104,
+   "wrong_jspace@3": 1.25
+  },
+  {
+   "kind": "arith",
+   "full": 3.625000238418579,
+   "lost": -1.2499998807907104,
+   "save_full@5": -1.125,
+   "wrong_full@5": -1.125,
+   "save_jspace@5": -1.125,
+   "save_later@5": -1.25,
+   "save_rand25@5": -1.125,
+   "wrong_jspace@5": -1.125,
+   "save_full@3": -1.125,
+   "wrong_full@3": -1.25,
+   "save_jspace@3": -1.125,
+   "save_later@3": -1.125,
+   "save_rand25@3": -1.125,
+   "wrong_jspace@3": -1.2499998807907104
+  },
+  {
+   "kind": "arith",
+   "full": 1.25,
+   "lost": 0.875,
+   "save_full@5": 0.75,
+   "wrong_full@5": 0.75,
+   "save_jspace@5": 0.75,
+   "save_later@5": 0.75,
+   "save_rand25@5": 0.875,
+   "wrong_jspace@5": 0.75,
+   "save_full@3": 0.875,
+   "wrong_full@3": 0.875,
+   "save_jspace@3": 0.75,
+   "save_later@3": 0.75,
+   "save_rand25@3": 0.75,
+   "wrong_jspace@3": 0.75
+  },
+  {
+   "kind": "arith",
+   "full": 4.5,
+   "lost": -0.75,
+   "save_full@5": -0.75,
+   "wrong_full@5": -0.75,
+   "save_jspace@5": -0.75,
+   "save_later@5": -0.75,
+   "save_rand25@5": -0.75,
+   "wrong_jspace@5": -0.75,
+   "save_full@3": -0.75,
+   "wrong_full@3": -0.75,
+   "save_jspace@3": -0.875,
+   "save_later@3": -0.75,
+   "save_rand25@3": -0.75,
+   "wrong_jspace@3": -0.875
+  },
+  {
+   "kind": "arith",
+   "full": 0.4999997615814209,
+   "lost": -0.125,
+   "save_full@5": -0.25,
+   "wrong_full@5": -0.125,
+   "save_jspace@5": -0.25,
+   "save_later@5": -0.125,
+   "save_rand25@5": -0.25,
+   "wrong_jspace@5": -0.125,
+   "save_full@3": -0.25,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": -0.25,
+   "save_later@3": -0.25,
+   "save_rand25@3": -0.25,
+   "wrong_jspace@3": -0.25
+  },
+  {
+   "kind": "arith",
+   "full": -4.5,
+   "lost": 0.125,
+   "save_full@5": 0.125,
+   "wrong_full@5": 0.125,
+   "save_jspace@5": 0.125,
+   "save_later@5": 0.125,
+   "save_rand25@5": 0.125,
+   "wrong_jspace@5": 0.125,
+   "save_full@3": 0.0,
+   "wrong_full@3": -0.125,
+   "save_jspace@3": 0.125,
+   "save_later@3": 0.125,
+   "save_rand25@3": 0.125,
+   "wrong_jspace@3": 0.125
+  },
+  {
+   "kind": "arith",
+   "full": -2.75,
+   "lost": 0.375,
+   "save_full@5": 0.375,
+   "wrong_full@5": 0.375,
+   "save_jspace@5": 0.375,
+   "save_later@5": 0.375,
+   "save_rand25@5": 0.375,
+   "wrong_jspace@5": 0.375,
+   "save_full@3": 0.375,
+   "wrong_full@3": 0.375,
+   "save_jspace@3": 0.5,
+   "save_later@3": 0.375,
+   "save_rand25@3": 0.5,
+   "wrong_jspace@3": 0.375
+  },
+  {
+   "kind": "arith",
+   "full": 3.499999761581421,
+   "lost": -0.375,
+   "save_full@5": -0.375,
+   "wrong_full@5": -0.375,
+   "save_jspace@5": -0.375,
+   "save_later@5": -0.5,
+   "save_rand25@5": -0.375,
+   "wrong_jspace@5": -0.375,
+   "save_full@3": -0.5,
+   "wrong_full@3": -0.375,
+   "save_jspace@3": -0.5,
+   "save_later@3": -0.375,
+   "save_rand25@3": -0.5,
+   "wrong_jspace@3": -0.375
+  }
+ ],
+ "minutes": 1.5375136812527974
 }
 
 ========================================
