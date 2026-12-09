@@ -29,7 +29,8 @@ from is2 import b1_goal_circuit, b2_silent_slot, b3_cache_thin
 TESTS = {"b1": b1_goal_circuit, "b2": b2_silent_slot, "b3": b3_cache_thin}
 
 
-def run_model(mid, tag, a, say, smoke=None):
+def run_model(mid, tag, a, say, smoke=None, tests=None):
+    tests = tests or TESTS
     out = os.path.join(a.runs, tag)
     os.makedirs(out, exist_ok=True)
     if smoke:
@@ -55,7 +56,7 @@ def run_model(mid, tag, a, say, smoke=None):
             continue
         t0 = time.time()
         say(f"[{tag}] {name} ...")
-        r = TESTS[name].run(C)
+        r = tests[name].run(C)
         r["minutes"] = (time.time() - t0) / 60
         with open(jp + ".tmp", "w", encoding="utf-8") as f:
             json.dump(G0.jsonable(r), f, indent=1)
@@ -67,14 +68,15 @@ def run_model(mid, tag, a, say, smoke=None):
     return results
 
 
-def write_report(all_res, a, path):
+def write_report(all_res, a, path, tests=None, title="InnerSpeech2 Gate 0b results", when="after Gate 0"):
+    tests = tests or TESTS
     lines = []
     say = lines.append
-    say("InnerSpeech2 Gate 0b results")
+    say(title)
     say("=" * 100)
-    say("Predictions (written after Gate 0, before this run):")
+    say(f"Predictions (written {when}, before this run):")
     for name in a.tests:
-        say(TESTS[name].PREDICTIONS)
+        say(tests[name].PREDICTIONS)
     say("=" * 100)
     for tag, res in all_res.items():
         if res is None:
@@ -83,7 +85,7 @@ def write_report(all_res, a, path):
         for name in a.tests:
             if name in res:
                 say("")
-                TESTS[name].report(res[name], say)
+                tests[name].report(res[name], say)
     say("\n" + "=" * 100)
     say("Verdicts")
     for tag, res in all_res.items():
@@ -94,10 +96,12 @@ def write_report(all_res, a, path):
     return lines
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(tests=None, name="gate0b", title="InnerSpeech2 Gate 0b results", when="after Gate 0", doc=None):
+    tests = tests or TESTS
+    ap = argparse.ArgumentParser(description=doc or __doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", default="Qwen/Qwen3-1.7B")
-    ap.add_argument("--tests", default="b1,b2,b3")
+    ap.add_argument("--tests", default=",".join(tests))
+    ap.add_argument("--c1_words", type=int, default=48)
     ap.add_argument("--orl", default=os.path.join("..", "OffsetResolvedJspaceLens"))
     ap.add_argument("--runs", default="runs")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -113,26 +117,26 @@ def main():
     if a.smoke:
         a.runs = os.path.join(a.runs, "smoke")
         a.device, a.dtype = "cpu", "float32"
-        a.b1_words, a.g5_items, a.readout_words = 8, 4, 400
+        a.b1_words, a.g5_items, a.readout_words, a.c1_words = 8, 4, 400, 4
     os.makedirs(a.runs, exist_ok=True)
-    live = os.path.join(a.runs, "gate0b_log.txt")
+    live = os.path.join(a.runs, f"{name}_log.txt")
 
     def say(s=""):
         print(s, flush=True)
         with open(live, "a", encoding="utf-8") as f:
             f.write(s + "\n")
 
-    say(f"\n===== gate0b.py {time.strftime('%Y-%m-%d %H:%M')}  {' '.join(sys.argv[1:])}")
+    say(f"\n===== {name}.py {time.strftime('%Y-%m-%d %H:%M')}  {' '.join(sys.argv[1:])}")
     all_res = {}
     if a.smoke:
         model, tok, sl, relay, _ = G0.smoke_setup()
-        all_res["smoke"] = run_model("smoke", "smoke", a, say, (model, tok, sl, relay))
+        all_res["smoke"] = run_model("smoke", "smoke", a, say, (model, tok, sl, relay), tests)
     else:
         for mid in [m.strip() for m in a.models.split(",") if m.strip()]:
             tag = G0.MODELS.get(mid, mid.split("/")[-1])
-            all_res[tag] = run_model(mid, tag, a, say)
-    path = os.path.join(a.runs, "gate0b_results.txt")
-    lines = write_report(all_res, a, path)
+            all_res[tag] = run_model(mid, tag, a, say, tests=tests)
+    path = os.path.join(a.runs, f"{name}_results.txt")
+    lines = write_report(all_res, a, path, tests, title, when)
     say("\n".join(lines))
     say(f"wrote {path}")
 

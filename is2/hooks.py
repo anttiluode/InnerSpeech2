@@ -321,3 +321,26 @@ def continue_after(model, first_ids, rest_ids, keep_mask=None, positions=None):
     lg = model(input_ids=X2, past_key_values=past, attention_mask=mask, use_cache=True).logits
     ps = [len(rest_ids) - 1] if positions is None else positions
     return torch.log_softmax(lg[0, ps].float(), -1)
+
+
+@contextlib.contextmanager
+def zero_heads(model, heads):
+    """Zero each (layer, head)'s output at every position, on every call (also during cached generation)."""
+    dh = head_dim(model)
+    by_layer = {}
+    for m, h in heads:
+        by_layer.setdefault(m, []).append(h)
+    ops = o_projs(model)
+    hks = []
+    for m, hs in by_layer.items():
+        def pre(mod, args, hs=hs):
+            x = args[0].clone()
+            for h in hs:
+                x[..., h * dh:(h + 1) * dh] = 0
+            return (x,) + tuple(args[1:])
+        hks.append(ops[m].register_forward_pre_hook(pre))
+    try:
+        yield
+    finally:
+        for h in hks:
+            h.remove()

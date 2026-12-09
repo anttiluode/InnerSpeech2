@@ -158,3 +158,21 @@ assert p["n_kept"] == p["n"] > 0 and all(np.isfinite(p[k][0]) for k in ("out", "
 assert np.isfinite(p["components"]["mlp6"]["gap"][0])
 print(f"9. B1 patches run on {p['n_kept']} words in both phrasings: ok")
 print("all core checks passed (1-9)")
+
+# 10. zeroing heads: same as patching them with zeros; and during cached greedy generation it gives the same
+#     tokens as recomputing every step without a cache
+with torch.no_grad():
+    hz = [(3, 1), (5, 2)]
+    zsrc = {m: torch.zeros(2, 40, Hn * (d // Hn), dtype=torch.float64) for m in range(L)}
+    with H.zero_heads(model, hz):
+        lz = logits(X)
+    with H.patch(model, hz, zsrc, 0):
+        assert torch.allclose(logits(X), lz, atol=1e-12)
+    with H.zero_heads(model, hz):
+        g = H.greedy(model, X[:1, :10], 6)[0].tolist()
+        seq = X[0, :10].tolist()
+        for _ in range(6):
+            seq.append(int(logits(torch.tensor([seq]))[0, -1].argmax()))
+    assert g == seq[10:], (g, seq[10:])
+print("10. zeroing heads = patching with zeros, and holds through cached generation: ok")
+print("all core checks passed (1-10)")

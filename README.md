@@ -3,6 +3,7 @@
 **Status (Dec 9 2026):**
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
+- **Gate 0c is written and CPU-tested, not yet run:** `python gate0c.py`.
 - Nothing is built yet. All predictions were written into the code before each run.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
@@ -90,6 +91,43 @@ fails. Full numbers are in `runs/gate0b_results.txt`.
 - Selected by the question's own attention (oracle), **2 positions recover 76%** in the binding stories.
 - So which positions matter is cheap to find once the question is known, and close to impossible before.
   Memory is read by the question, not packed at save time.
+
+## Gate 0c (written after Gate 0b; run with `python gate0c.py`)
+
+Run `gate0b.py` first: C1 reads its 10 heads from `runs/<model>/b1.json`.
+
+### C1: brake or copy suppression? (`is2/c1_brake.py`)
+
+The prompts have no quotation marks: "Use the word apple in your first sentence" / "only in your last sentence"
+/ "Never use the word apple".
+
+- **The Tourette test (Neon):** free writing with the 10 heads zeroed, against 10 layer-matched random heads
+  zeroed.
+  - Prediction **C1a**: under LATER, the word jumps into sentence 1 at least 15 points more often than clean, and
+    more than with random heads zeroed.
+  - NEVER violations are reported too.
+- **Braking over time (Sol):** the model's own clean LATER text is forced under all three instructions. At every
+  position, the brake is the word's centred logit with the heads zeroed minus clean. A centred logit cannot
+  saturate.
+  - Prediction **C1b**: fit a line of brake against the word's log-probability on NOW and NEVER. LATER positions
+    before the word's moment should brake more than that line explains. That is timing beyond probability.
+
+### C2: the efference copy (`is2/c2_efference.py`)
+
+The same thought goes into B2's silent slot in each of these forms:
+- **text** (the ceiling);
+- the state **before** the word, at depths 0.49 and 0.33;
+- the state **after** the word was read, at the same depths (Sol);
+- a **soft token** from the model's own next-word distribution, as the full distribution, the top 10 and the
+  top 1 (Neon);
+- the **J-lens mix**.
+
+Each is compared against another landmark's version of the same form.
+
+- **C2a**: after beats before.
+- **C2b**: the top-10 soft token works (interval above 0) and reaches at least half of the text ceiling.
+
+A new CPU check (10): zeroing heads equals patching them with zeros, and it holds through cached generation.
 
 ## Gate 0b (written after Gate 0; run with `python gate0b.py`)
 
