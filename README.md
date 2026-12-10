@@ -3,7 +3,8 @@
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
 **Dec 10: Builds 1, 1b and 2 have run** (results below). Build 2, the slow field, failed cleanly: it became a genre
-memory. It knows the answer is a colour, not which colour.
+memory. It knows the answer is a colour, not which colour. **Build 3, rumination** (`python ruminate.py`), is written
+and CPU-tested, not yet run.
 
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
@@ -69,6 +70,43 @@ goal there is nothing for mlp18 to carry: its share is −0.46, and random head 
 **Why intentions were lost (diagnosis, not yet tested):** the loss averaged over positions. The one slot where
 "later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
 handles. Hence Build 1b.
+
+## Build 3: rumination (`ruminate.py`, written Dec 10, not yet run)
+
+**The question:** can the model relate to its own future, foresee where it is heading, and change what it writes
+*now* because of it, with nothing trained and nothing told?
+
+**The dead end** (SelfSteeringAI's squirrel task, 56 held-out items). The model writes its own first sentences about
+topic A, a paragraph about topic B is dropped into its text, and it goes on writing. Unsteered, A stays the judge's
+top topic only ~20% of the time: it drifts to B or to a third topic. Without the squirrel, 100%.
+
+**The loop:**
+1. **Imagine:** the model continues silently for 48 tokens. The tokens are discarded; only the gist is kept, the mean
+   layer-15 state of the imagined text F, read by the unsteered model.
+2. **Compare:** P = the gist of its own first sentences (where it came from), N = the gist of the squirrel paragraph
+   (where it is).
+3. **Carry:** the contrast goes down to layer 9 through SelfSteeringAI's rotation into the "later" geometry (the one
+   carrier measured to work: 68% vs 20%).
+4. **Write:** the real continuation is written with that push at every token.
+5. **Ruminate** (the `rum` arm): imagine again under the push, update the direction, three rounds, then write.
+
+The main arm is `pvf` = past minus foreseen future: "where I came from, minus where I am about to go". Sol's
+future-vs-present contrasts (`nvf`, `fvn`), Neon's push away from a failed future, a shuffled future, a random
+direction and Build 2's field as the carrier (`field`) are all in. See the docstring of `ruminate.py`.
+
+**Predictions** (written before any real run):
+- **U1, foresight adds to memory:** pvf beats past alone (SelfSteeringAI's frame) at the same dose.
+- **U2, the future alone steers, with no memory:** now-minus-future beats none, and beats future-minus-now.
+- **U3, it is this item's own future:** pvf beats a shuffled future.
+- **U4, rumination improves on one look:** three rounds beat one, and the imagined futures themselves read as A more
+  often in round 3 than in round 1.
+- Descriptive: the raw future (expected to make the drift worse), the field vs the rotation as carrier, random,
+  perplexity.
+
+**Run:** `python ruminate.py`. It needs SelfSteeringAI next to InnerSpeech2: it reuses that repo's code, its v2
+baseline, rotations and first sentences (`runs/Qwen3-1.7B/v2/`), and Build 2's `field_main.pt` for the field arm.
+Guess: under an hour on the 3060 (untested). Results go to `runs/ruminate_results.txt`, with examples that show the
+imagined (discarded) future next to what was actually written.
 
 ## Build 2 results (Qwen3-1.7B, Dec 10): the field became a genre memory
 
@@ -899,6 +937,8 @@ disease atlas as its acceptance test.
   thinning.
 - Claude (Opus 5.5): the preparatory subspace, Build 1's design, the code and tests.
 - The Mimi team (Rana Aitsam, Anab Batool; zOthix/mimi-brain4-paper): the pointer for Build 1b's weighting.
+- Build 3's rumination: Antti's "future as a fast sim", Sol's imagine-rewind-recompute loop and future-minus-present
+  contrast, Neon's push away from a failed future and the dead-end task.
 - Build 2's slow field: Antti's picture (a blurrier secondary network that weakly enslaves the larger one), from
   Pinotsis & Miller's ephaptic-coupling paper; Sol worked out the coupled timescales; Neon set the guard rails.
 

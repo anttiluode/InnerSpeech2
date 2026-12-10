@@ -144,6 +144,9 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
     binding training loss stuck at ~1.35 nats (knowing "a colour", not which). Read through the J-lens it pushes
     Travel / Route / Trail in every note, whatever the word. A blur can only hold what the fast network keeps active,
     and frozen Qwen keeps only the genre active. Events need an event store (Build 1), not a blur.
+37. **Build 3 (written, not run): rumination.** Imagine 48 tokens silently, discard them, keep the gist, push the
+    present along (past − foreseen future) through SelfSteeringAI's rotation; three-round rumination arm. On the
+    squirrel task, where unsteered Qwen keeps its topic only 20% of the time. Predictions U1–U4.
 
 ## 9. Rules that have held up
 
