@@ -2,8 +2,8 @@
 
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
-**Dec 10: Build 1 has now run.** Results are in the next section. The rotation check has run (a negative, below).
-Build 1b is training.
+**Dec 10: Build 1 and Build 1b have run** (results below). **Build 2, the slow field, is written and CPU-tested, not
+yet run:** `python build2.py`.
 
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
@@ -18,8 +18,10 @@ Build 1b is training.
 - **Build 1 has run** (`runs/build1_results.txt`): the memory carries facts (P1 holds: 87% right on held-out stories,
   window alone 48%) but not intentions ("later" became "never"). M1–M3 fail as written.
 - **The rotation check has run: a negative.** The memory's writes are at ~89.5° to every candidate direction.
-- **Build 1b is training** (`python build1.py --variant 1b`). Next: the same word tests on the training nouns
-  (`--word_set train`), to tell "cannot carry an intention" from "learned 160 nouns by heart".
+- **Build 1b has run:** binding now perfect (100%), arithmetic worse, "later" partly released (25% after sentence 1)
+  but also used too early (17%). B1 and B2 fail, B3 holds.
+- **Build 2, the slow field** (`python build2.py`): a 128-number field on a 4-token clock that the frozen model writes
+  and that weakly writes back at four depths. Written and CPU-tested, not yet run.
 
 ## Build 1 results (Qwen3-1.7B, Dec 9–10)
 
@@ -68,6 +70,82 @@ goal there is nothing for mlp18 to carry: its share is −0.46, and random head 
 **Why intentions were lost (diagnosis, not yet tested):** the loss averaged over positions. The one slot where
 "later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
 handles. Hence Build 1b.
+
+## Build 2: the slow field (`build2.py`, written Dec 10, not yet run)
+
+**The picture.** A small, low-resolution state that the big model's computation writes, and that writes back weakly
+into the big model at several depths at once. Fast token-by-token detail averages out in it; what stays coherent
+across tokens accumulates. It is not a second model and not an executive: nothing in it is told what to hold, when to
+let go, or what matters. The question is what such a loop does on its own once the model cannot re-read its past.
+
+Inspiration only: Pinotsis & Miller (Cerebral Cortex 2023) report that the slow extracellular field over a working-
+memory network is more stable than the neurons that make it, carries the memory across two areas, and may act back on
+those neurons (Haken's slaving principle). Their evidence is model fitting and Granger causality, not an intervention.
+Here it is a recipe we can intervene on directly.
+
+**The machine** (`is2/field.py`), on Build 1's 32-token window:
+- **The slow clock:** one tick per 4 tokens.
+- **Read (blur over depth and time):** at each tick, average the RMS-normalised states of the tick's 4 tokens at layers
+  11 and 15, and project them to 128 numbers.
+- **Update:** `z ← (1 − α) z + α tanh(read + U z)`. Each of the 128 numbers has its own learned timescale α,
+  starting spread from 8 to 256 tokens.
+- **Write (weak, everywhere at once):** every token is processed under the field as it stood when its chunk began,
+  added at layers 9, 13, 17 and 21. The write maps start at zero, so the untrained field is exactly the window-only model.
+- **The loop:** the read pass is itself run under the field (its writes at 9 and 13 change what is read at 11 and 15).
+  The computation shapes the field; the field shapes the computation.
+- 1.6 M parameters (Build 1's memory had 4.2 M).
+- Not built in: no reset, no "done" signal, no timing controller.
+
+**Training** (`is2/f_train.py`): the same teacher, tasks, 160 training nouns and data order as Build 1. Plain average
+loss (Build 1's; 1b's weighting starved goal and arithmetic), plus 1b's data fix: the slots where the teacher writes the
+instructed word are always included. The gradient treats the read states as constants (the forward is exact; the
+path field → model → next read is not differentiated), and backpropagates through the whole slow clock.
+
+**Predictions** (written before any Build 2 training, in `is2/f_eval.py`; Build 1 / 1b in brackets):
+- **F1, it works:** held-out stories, at least half the window → full gap recovered [0.69 / 0.68], and a story's own
+  field beats its partner's field put in its place.
+- **F2, "later" released on time:** the word comes after sentence 1 in ≥ 40% [0% / 25%] and in sentence 1 in ≤ 10%
+  [4% / 17%].
+- **F3, hold and then let go, with no reset built in.** The field's own push at layer 9 is read through the J-lens
+  "later" directions (a percentile rank among ~8000 words; 0 = pushed hardest).
+  - **F3a:** while the word is still due, the field pushes it harder under "later" than under "avoid".
+  - **F3b:** once the word is written, the push on it fades.
+- **F4** (only if the extra arms are trained): the full field beats the same field with the loop cut
+  (`--arm severed`) and the field written at one layer only (`--arm single`), by ≥ 10 points.
+- Descriptive: the Always / Never gap; uses per note (does a released word repeat?); free writing with the loop
+  cut at test time; the timescales the field chose to keep.
+
+**Run:** `python build2.py`. It reuses Build 1's cached teacher answers. Guess: about 2–2.5 hours of training and
+about 30 minutes of tests on the 3060 (untested). `python build2.py --smoke` runs it all on a tiny CPU model, and
+`python tests/test_field.py` checks seven identities:
+- the untrained field equals the window-only model;
+- with the loop on, the field depends on its own writes; with it cut, it does not;
+- an old token comes back only through the field, from the first tick that reads it;
+- nothing reaches earlier positions;
+- the gradient path recomputes the same field;
+- step-by-step generation equals the batch forward;
+- gradients reach every field parameter and nothing in the model.
+
+## Build 1b results (Qwen3-1.7B, Dec 10)
+
+Verdicts: **B1 fails, B2 fails, B3 holds.**
+
+| held-out | Build 1 | Build 1b |
+|---|---|---|
+| stories right vs partner | 87% | 83% |
+| binding (gap recovered) | 92% (0.94) | **100%** (1.05) |
+| arithmetic (gap recovered) | 81% (0.36) | 64% (0.21) |
+| "later": in sentence 1 / after sentence 1 / absent | 4% / 0% / 96% | 17% / **25%** / 58% |
+| Always − Never gap (full +12.97) | +0.48 | −0.56 |
+| KL to the full model on its own text | 0.34 | 0.62 |
+
+- Weighting by where the window fails moved "later" a little (a quarter of the words now come after sentence 1), but
+  it also brought premature use back, and none landed in the last sentence. The weighting fed binding (≈2.5× weight)
+  and starved arithmetic and the goal, as Gemini predicted from the early log.
+- M3's split reproduces: binding packed at the "keep in mind" sentence (+0.88 [+0.17, +1.59]), arithmetic stored as
+  raw numbers (−0.85 [−1.35, −0.38]).
+- Its rotation check printed "found the rotation" under the old rule; under the corrected one it is a negative too
+  (largest family cosine +0.024).
 
 ## The rotation check (run Dec 10): a negative
 
@@ -783,6 +861,8 @@ disease atlas as its acceptance test.
   thinning.
 - Claude (Opus 5.5): the preparatory subspace, Build 1's design, the code and tests.
 - The Mimi team (Rana Aitsam, Anab Batool; zOthix/mimi-brain4-paper): the pointer for Build 1b's weighting.
+- Build 2's slow field: Antti's picture (a blurrier secondary network that weakly enslaves the larger one), from
+  Pinotsis & Miller's ephaptic-coupling paper; Sol worked out the coupled timescales; Neon set the guard rails.
 
 Built on:
 - Gurnee et al. (2026), the J-lens, J-space and broadcast heads;

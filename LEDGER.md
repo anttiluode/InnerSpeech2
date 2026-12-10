@@ -135,7 +135,12 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
     and also to the layer-9 gap it replaces. A first "found the rotation" verdict passed only because the rule had no
     size floor; it is withdrawn (caught by Gemini).
 33. **Open: dilution or lookup table?** Facts were tested on answers seen in training (colours, digits), intentions
-    on unseen nouns. Build 1b (weighting by where the window fails) runs alongside the check on training nouns.
+    on unseen nouns (`--word_set train` checks it; not yet run).
+34. **Build 1b:** weighting by where the window fails gave perfect binding and a partial release of "later" (25% after
+    sentence 1), but premature use came back (17%) and arithmetic and the goal were starved. B1, B2 fail; B3 holds.
+35. **Build 2 (written, not run): the slow field.** 128 numbers on a 4-token clock, read at two depths, written weakly
+    at four, in a closed loop with the frozen windowed model; nothing told what to hold or when to let go. Predictions
+    F1–F4 in the README.
 
 ## 9. Rules that have held up
 
