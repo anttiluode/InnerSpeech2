@@ -2,7 +2,8 @@
 
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
-**Dec 10: Build 1 has now run.** Results are in the next section. Build 1b and the rotation check are written, not run.
+**Dec 10: Build 1 has now run.** Results are in the next section. The rotation check has run (a negative, below).
+Build 1b is training.
 
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
@@ -16,8 +17,9 @@ EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
   written, but the fork test measured format rather than deliberation, and mlp18 is not special in the evaluator.
 - **Build 1 has run** (`runs/build1_results.txt`): the memory carries facts (P1 holds: 87% right on held-out stories,
   window alone 48%) but not intentions ("later" became "never"). M1–M3 fail as written.
-- **Build 1b and the rotation check are written and CPU-tested, not yet run:** `python build1.py --tests rot` (on
-  Build 1's memory, no training) and `python build1.py --variant 1b` (retrain, weighted by where the window fails).
+- **The rotation check has run: a negative.** The memory's writes are at ~89.5° to every candidate direction.
+- **Build 1b is training** (`python build1.py --variant 1b`). Next: the same word tests on the training nouns
+  (`--word_set train`), to tell "cannot carry an intention" from "learned 160 nouns by heart".
 
 ## Build 1 results (Qwen3-1.7B, Dec 9–10)
 
@@ -67,7 +69,54 @@ goal there is nothing for mlp18 to carry: its share is −0.46, and random head 
 "later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
 handles. Hence Build 1b.
 
-## Build 1b and the rotation check (written Dec 10, not yet run)
+## The rotation check (run Dec 10): a negative
+
+Positions: 120 prompts, 542 positions. Rotation: SelfSteeringAI's own `rotations.pt`.
+
+| family | layer-9 gap | layer-15 gap rotated | wrong planes | unrotated | random |
+|---|---|---|---|---|---|
+| all | −0.016 | +0.008 | −0.011 | −0.004 | +0.002 |
+| binding | +0.009 | −0.000 | −0.004 | −0.006 | +0.004 |
+| arithmetic | −0.052 | +0.008 | −0.016 | −0.013 | +0.002 |
+| timing | +0.006 | +0.022 | −0.016 | +0.018 | −0.002 |
+
+- The script printed "found the rotation", because the rule written before the run asked only that the intervals sit
+  above 0. With 542 positions, a cosine of +0.008 (89.5°) passes that. **The verdict is withdrawn**; Gemini caught it.
+- What the numbers say: **the memory's writes line up with none of the candidates.** Not the rotated layer-15 gap, and
+  not the layer-9 gap it is supposed to replace. On binding, the one task it does almost perfectly, the rotated
+  direction is exactly 0.000. The memory writes a small correction in directions of its own.
+- Also: the layer-9 gap and the rotated layer-15 gap are themselves nearly orthogonal (+0.014). Whatever the full
+  model has at layer 9 that the window lacks is mostly not what SelfSteeringAI's rotation carries.
+- The rule is now corrected in `is2/m_rot.py`: a route only counts if the memory's add lines up with it by cos ≥ 0.1
+  (about 84°), overall and in every family. This correction was made after seeing the data, and is marked as such.
+
+## Two points from Gemini's review (Dec 10, before Build 1b's results)
+
+**1. A competing explanation for the lost intentions: 160 nouns learned by heart.**
+- Facts were tested on answers the memory had seen in training: the same 6 colours and the digits 1–9.
+- Intentions were tested on Gate 0's nouns, none of which were among the 160 training nouns.
+- A 4.2M-parameter memory with no weight decay could learn a lookup table for 160 words and carry nothing for a new one.
+- "Loss dilution" (Build 1b's premise) and "lookup table" predict different things on training nouns. The check:
+
+      python build1.py --tests writing,m2 --word_set train                # Build 1's memory
+      python build1.py --variant 1b --tests writing,m2 --word_set train   # Build 1b's memory
+
+  These write `*_trainwords.json` and `*_trainwords_results.txt` beside the held-out results; about 20 minutes each.
+  - If the memory releases "later" and carries Always/Never on its training nouns but not on new ones, the fix is
+    more nouns (or a constrained writer), not another loss tweak.
+  - If it fails on its training nouns too, the problem is in what it learned, not in which words.
+
+**2. Build 1b's weighting starves the goal task.**
+- Each position's weight is its window gap divided by one running mean over all tasks (≈2.7).
+- Binding's window gap is ≈6.5, so it gets ≈2.5× weight. The goal's due position has a window gap of only ≈0.9, so it
+  gets ≈0.35×.
+- The early log shows it: goal KL 0.19 at step 225, against Build 1's 0.11 at the same step.
+- Underneath, the due position comes right after "The last word of my note is". The teacher's next token there is
+  most likely the opening quote, not the word, so a forward KL barely notices a missed word.
+- **So B2 (the goal is carried) is expected to fail for a reason the weighting does not address.** This is written
+  down here before 1b's results. B1 (releasing "later") is still a fair test: its word slots are always included.
+
+## Build 1b and the rotation check (as written Dec 10, before either ran)
 
 **Build 1b** (`python build1.py --variant 1b`): the same memory, data order and tests. Only the training weights
 change. Each position is weighted by how far the window alone falls from the full model there, against a running
@@ -728,7 +777,8 @@ disease atlas as its acceptance test.
 - Sol (ChatGPT): the trade-off R instead of an exact null space; positive controls before optimising feedback;
   progressively larger save files; additive preparation still counts; the frame
   hierarchy; the interrupted-thought test; change / retention / progress; fatigue is not completion.
-- Neon (Gemini): the full-vocabulary KL check; cross-word specificity; the Gate 0 brief; the basal ganglia and theta
+- Neon (Gemini): the 160-noun objection to Build 1, the withdrawn rotation verdict and the goal-starving weight in
+  Build 1b; the full-vocabulary KL check; cross-word specificity; the Gate 0 brief; the basal ganglia and theta
   rollout picture; reading mlp18 out of G4's upstream table; patching mlp18 against the goal heads; cache
   thinning.
 - Claude (Opus 5.5): the preparatory subspace, Build 1's design, the code and tests.

@@ -131,8 +131,11 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
 31. **The memory can only pack what the frozen model has computed when it writes:** binding is stored as the answer
     (the "keep in mind" sentence's writes matter most), arithmetic as raw numbers (only the number tokens matter).
     The learned write gate opens wider on facts. Exploratory.
-32. **Next (written, not run):** Build 1b weights training by where the window fails (pointer: the Mimi team), and
-    the rotation check asks whether the learned writer found SelfSteeringAI's 15 → 9 rotation.
+32. **The rotation check is a negative:** the memory's writes are at ~89.5° to SelfSteeringAI's rotated direction,
+    and also to the layer-9 gap it replaces. A first "found the rotation" verdict passed only because the rule had no
+    size floor; it is withdrawn (caught by Gemini).
+33. **Open: dilution or lookup table?** Facts were tested on answers seen in training (colours, digits), intentions
+    on unseen nouns. Build 1b (weighting by where the window fails) runs alongside the check on training nouns.
 
 ## 9. Rules that have held up
 

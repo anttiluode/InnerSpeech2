@@ -120,9 +120,16 @@ def rot_check(C):
         o["g15R_minus_g15Q"] = mean_ci([r["g15R"] - r["g15Q"] for r in Rw])
         res[fam] = o
     A = res.get("all", {})
-    found = bool(A and above(A["g15R_minus_g9"]) and above(A["g15R_minus_g15Q"]))
-    copies = bool(A and A["g15R_minus_g9"][2] < 0)
-    res["verdict"] = ("found the rotation" if found else "copies the layer-9 gap" if copies else "neither / undecided")
+    # Correction made Dec 10 AFTER the first real run: the original rule asked only for intervals above 0, and with
+    # 542 positions a cosine of +0.008 (89.5 degrees) passed it. A direction only counts as "found" if the memory's add
+    # also lines up with it by at least MIN_COS (about 84 degrees), on all prompts and on every family.
+    MIN_COS = 0.1
+    big = lambda k: bool(A and A[k][0] >= MIN_COS and all(res[f][k][0] >= MIN_COS for f in res  # noqa: E731
+                                                          if f in ("bind", "arith", "timing")))
+    found = bool(A and above(A["g15R_minus_g9"]) and above(A["g15R_minus_g15Q"]) and big("g15R"))
+    copies = bool(A and A["g15R_minus_g9"][2] < 0 and big("g9"))
+    res["verdict"] = ("found the rotation" if found else "copies the layer-9 gap" if copies else
+                      f"neither: the memory's add lines up with no candidate by cos >= {MIN_COS}")
     res["holds"] = {}
     res["rows"] = rows
     return res
@@ -137,7 +144,8 @@ def r_rot(r, say):
         o = r.get(fam)
         if not o:
             continue
-        say(f"    {fam} ({o['n']}): g9 {fmt(o['g9'], 3)}  g15R {fmt(o['g15R'], 3)}  g15Q {fmt(o['g15Q'], 3)}  "
+        say(f"    {fam} ({o['n']}; angle to g15R {np.degrees(np.arccos(np.clip(o['g15R'][0], -1, 1))):.1f} deg): "
+            f"g9 {fmt(o['g9'], 3)}  g15R {fmt(o['g15R'], 3)}  g15Q {fmt(o['g15Q'], 3)}  "
             f"g15 {fmt(o['g15'], 3)}  rnd {fmt(o['rnd'], 3)}")
         say(f"        g15R - g9 {fmt(o['g15R_minus_g9'], 3)};  g15R - g15Q {fmt(o['g15R_minus_g15Q'], 3)};  "
             f"cos(g9, g15R) itself {fmt(o['g9_vs_g15R'], 3)}")

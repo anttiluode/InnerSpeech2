@@ -5,6 +5,7 @@
     python build1.py --smoke            # tiny random model on CPU (plumbing only)
     python build1.py --tests rot        # the rotation check on the trained memory (no training)
     python build1.py --variant 1b       # Build 1b: the same memory retrained, weighted by the window's failure
+    python build1.py --tests writing,m2 --word_set train      # the same tests on the memory's own training nouns
 
 Build 1b (is2/m_train.py): each training position weighted by how far the window alone falls from the full model
 there (against a running mean), and the slots where the teacher writes the instructed word always included. Its own
@@ -101,7 +102,7 @@ def run_model(mid, tag, a, say, smoke=None):
                         mem=mem, layer=layer, W=a.window, sink=sink)
     results = {"train_log": log, "config": m_train.mem_config(mem, layer, a.window, sink)}
     for name in a.tests:
-        jp = os.path.join(out, f"{a.prefix}_{name}.json")
+        jp = os.path.join(out, f"{a.prefix}_{name}{a.suffix}.json")
         if os.path.exists(jp):
             say(f"[{tag}] {name} already done: {jp}")
             results[name] = json.load(open(jp, encoding="utf-8"))
@@ -124,6 +125,8 @@ def write_report(all_res, a, path):
     lines = []
     say = lines.append
     say(f"InnerSpeech2 Build {a.variant} results: a short window, a trained matrix memory, and Gate 0's instruments on it")
+    if a.word_set == "train":
+        say("WORD TESTS ON THE MEMORY'S OWN TRAINING NOUNS (--word_set train), not on Gate 0's held-out nouns.")
     say("=" * 100)
     say(m_eval.PREDICTIONS)
     if a.variant == "1b":
@@ -189,6 +192,8 @@ def main():
     ap.add_argument("--m2_words", type=int, default=48)
     ap.add_argument("--m2_gap_min", type=float, default=0.5, help="M2 counts words whose gap is at least this")
     ap.add_argument("--variant", default="1", choices=["1", "1b"])
+    ap.add_argument("--word_set", default="test", choices=["test", "train"],
+                    help="word tests on Gate 0's held-out nouns (test) or on the memory's training nouns (train)")
     ap.add_argument("--ssai", default=os.path.join("..", "SelfSteeringAI"), help="SelfSteeringAI folder (its rotation)")
     ap.add_argument("--read_frac", type=float, default=0.56, help="depth of the rotation's read layer (SelfSteeringAI)")
     ap.add_argument("--rot_words", type=int, default=24, help="G1 words for the rotation check's timing prompts")
@@ -199,6 +204,7 @@ def main():
     a.weighting = "gap" if a.variant == "1b" else "uniform"
     a.ckpt_name = "memory_1b.pt" if a.variant == "1b" else "memory.pt"
     a.prefix = "build1b" if a.variant == "1b" else "build1"
+    a.suffix = "_trainwords" if a.word_set == "train" else ""
     if a.smoke:
         a.runs = os.path.join(a.runs, "smoke")
         a.device, a.dtype = "cpu", "float32"
@@ -224,7 +230,8 @@ def main():
         for mid in [m.strip() for m in a.models.split(",") if m.strip()]:
             tag = G0.MODELS.get(mid, mid.split("/")[-1])
             all_res[tag] = run_model(mid, tag, a, say)
-    path = os.path.join(a.runs, f"{a.prefix}_results.txt" if a.tests != ["rot"] else f"{a.prefix}_rot_results.txt")
+    tail = "_rot" if a.tests == ["rot"] else ""
+    path = os.path.join(a.runs, f"{a.prefix}{tail}{a.suffix}_results.txt")
     lines = write_report(all_res, a, path)
     say("\n".join(lines))
     say(f"wrote {path}")

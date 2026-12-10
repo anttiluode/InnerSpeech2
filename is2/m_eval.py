@@ -42,6 +42,16 @@ depth 0.33. Bootstrap over items / words.
   Capacity check (not a prediction): free writing under the three timing instructions, full / window / memory."""
 
 
+def eval_words(C, n):
+    """The words a word-based test uses: Gate 0's held-out G1 / G4 nouns (default), or with --word_set train the first n
+    of the memory's own TRAINING nouns (the ones it saw in training). Comparing the two separates "the memory cannot
+    carry an intention" from "it learned a lookup table for 160 nouns and does not generalise"."""
+    if getattr(C.a, "word_set", "test") == "train":
+        trained = T.words_ok(C.tok, T.TRAIN_NOUNS)[:C.a.train_words]
+        return single_token_words(C.tok, trained)[:n]
+    return single_token_words(C.tok, CONCRETE)[:n]
+
+
 def lse(lp, ids):
     return torch.logsumexp(lp[..., ids], -1)
 
@@ -113,7 +123,7 @@ def r_e1(r, say):
 def e2_writing(C):
     model, tok, mem, layer, W, sink, a, say = C.model, C.tok, C.mem, C.layer, C.W, C.sink, C.a, C.say
     dev = next(model.parameters()).device
-    words = single_token_words(tok, CONCRETE)[:a.gen_words]
+    words = eval_words(C, a.gen_words)
     stops = stop_ids(tok)
     rates = {m: {c: [] for c in T.G1_INSTR} for m in ("full", "window", "memory")}
     kls = {"window": [], "memory": []}
@@ -178,7 +188,7 @@ def _readings(H3, U_now, U_later, n):
 def m1_trace(C):
     model, tok, mem, layer, W, sink, a, say = C.model, C.tok, C.mem, C.layer, C.W, C.sink, C.a, C.say
     lens = C.lens
-    words = single_token_words(tok, CONCRETE)[:a.m1_words]
+    words = eval_words(C, a.m1_words)
     n = len(words)
     ids_w = [t for _, t in words]
     kmem = lens.depth_of_layer(layer)
@@ -264,7 +274,7 @@ def m2_reader(C):
     for s in range(3):
         groups[f"random{s}"] = matched_random(C.relay, Hn, 700 + s)
     groups = {k: v for k, v in groups.items() if v}
-    words = single_token_words(tok, CONCRETE)[:a.m2_words]
+    words = eval_words(C, a.m2_words)
     rows = []
     for i, (w, _) in enumerate(words):
         var = variants(tok, w)
