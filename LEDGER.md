@@ -124,6 +124,15 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
     Titans, DeltaNet); the measurements are the new part.
 28. **A sliding-window mask does not cut context:** information hops one window per layer (28 × 32 ≈ 900 tokens).
     Only one pass per window removes old tokens for real (tests/test_memory.py).
+29. **Build 1 ran (Dec 9–10). The memory carries facts:** held-out stories 87% right (window alone 48%, partner's
+    memory 20%); binding recovers 94% of the gap to full context, arithmetic 36%.
+30. **It does not carry intentions:** "only in your last sentence" → the word never comes (96% absent; full model
+    67% in the last sentence). It holds the word down and never releases it. Always / Never: 0.48 of 12.97 nats.
+31. **The memory can only pack what the frozen model has computed when it writes:** binding is stored as the answer
+    (the "keep in mind" sentence's writes matter most), arithmetic as raw numbers (only the number tokens matter).
+    The learned write gate opens wider on facts. Exploratory.
+32. **Next (written, not run):** Build 1b weights training by where the window fails (pointer: the Mimi team), and
+    the rotation check asks whether the learned writer found SelfSteeringAI's 15 → 9 rotation.
 
 ## 9. Rules that have held up
 

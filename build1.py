@@ -3,6 +3,12 @@
     python build1.py                    # Qwen3-1.7B: train the memory, then P1, writing, M1, M2, M3
     python build1.py --tests p1,m1      # some measurements only (training is skipped once memory.pt is done)
     python build1.py --smoke            # tiny random model on CPU (plumbing only)
+    python build1.py --tests rot        # the rotation check on the trained memory (no training)
+    python build1.py --variant 1b       # Build 1b: the same memory retrained, weighted by the window's failure
+
+Build 1b (is2/m_train.py): each training position weighted by how far the window alone falls from the full model
+there (against a running mean), and the slots where the teacher writes the instructed word always included. Its own
+checkpoint (memory_1b.pt) and outputs (build1b_*.json, runs/build1b_results.txt); its predictions are B1-B3 below.
 
 Gates 0-1b showed that the frozen model never holds anything because its KV cache is free: it re-reads. Here the model
 (still frozen) sees only a short window (W tokens plus the chat frame as an attention sink), so anything older is
@@ -33,9 +39,33 @@ import gate0 as G0
 from is2 import lens as LZ
 from is2 import memory as MM
 from is2 import m_tasks as T
-from is2 import m_train, m_eval
+from is2 import m_train, m_eval, m_rot
 
-ORDER = ["p1", "writing", "m1", "m2", "m3"]
+ORDER = ["p1", "writing", "m1", "m2", "m3", "rot"]
+TESTS = dict(m_eval.TESTS, rot=(m_rot.rot_check, m_rot.r_rot))
+
+PREDICTIONS_1B = """Build 1b (written Dec 10 2026, after Build 1's results and before any 1b training). Same memory, data order and
+test material as Build 1; only the weighting of training positions changes. Build 1's numbers in brackets.
+  B1  "Later" is released: in free writing under "only in your last sentence", window + memory puts the word after
+      sentence 1 in >= 40% of the 24 G1 words (Build 1: 0%; full context 88%), and in sentence 1 in <= 10% (4%).
+  B2  The goal is carried: the Always - Never gap of log p(word) at the due position, window + memory, >= 3 nats with its
+      interval above Build 1's +0.48 (full context +12.97).
+  B3  Facts are not lost: P1's share of the window -> full gap recovered on held-out stories >= 0.60 (Build 1: 0.69).
+  M1, M2, M3 and the rotation check are re-run on 1b as they stand (read beside Build 1's, no new thresholds)."""
+
+
+def verdicts_1b(res):
+    out = {}
+    w = res.get("writing", {}).get("memory", {}).get("later")
+    if w:
+        out["B1"] = bool(w["first_after_sentence_1"] >= 0.40 and w["in_first_sentence"] <= 0.10)
+    g = res.get("m2", {}).get("gap")
+    if g:
+        out["B2"] = bool(g[0] >= 3.0 and g[1] > 0.48)
+    p = res.get("p1", {}).get("all", {}).get("recovered")
+    if p:
+        out["B3"] = bool(p[0] >= 0.60)
+    return out
 
 
 def run_model(mid, tag, a, say, smoke=None):
@@ -62,6 +92,8 @@ def run_model(mid, tag, a, say, smoke=None):
     say(f"[{tag}] window {a.window} + sink {sink} (the chat frame), memory at layer {layer} (depth index "
         f"{a.mem_depth}), {a.mem_heads} heads x {a.mem_dk}/{a.mem_dv}")
     log = m_train.train(model, tok, mem, layer, a, out, say)
+    if a.variant == "1b":
+        say(PREDICTIONS_1B)
     mem.eval()
     for p in mem.parameters():
         p.requires_grad_(False)
@@ -69,14 +101,14 @@ def run_model(mid, tag, a, say, smoke=None):
                         mem=mem, layer=layer, W=a.window, sink=sink)
     results = {"train_log": log, "config": m_train.mem_config(mem, layer, a.window, sink)}
     for name in a.tests:
-        jp = os.path.join(out, f"build1_{name}.json")
+        jp = os.path.join(out, f"{a.prefix}_{name}.json")
         if os.path.exists(jp):
             say(f"[{tag}] {name} already done: {jp}")
             results[name] = json.load(open(jp, encoding="utf-8"))
             continue
         t0 = time.time()
         say(f"[{tag}] {name} ...")
-        r = m_eval.TESTS[name][0](C)
+        r = TESTS[name][0](C)
         r["minutes"] = (time.time() - t0) / 60
         with open(jp + ".tmp", "w", encoding="utf-8") as f:
             json.dump(G0.jsonable(r), f, indent=1)
@@ -91,9 +123,12 @@ def run_model(mid, tag, a, say, smoke=None):
 def write_report(all_res, a, path):
     lines = []
     say = lines.append
-    say("InnerSpeech2 Build 1 results: a short window, a trained matrix memory, and Gate 0's instruments on it")
+    say(f"InnerSpeech2 Build {a.variant} results: a short window, a trained matrix memory, and Gate 0's instruments on it")
     say("=" * 100)
     say(m_eval.PREDICTIONS)
+    if a.variant == "1b":
+        say("-" * 100)
+        say(PREDICTIONS_1B)
     say("=" * 100)
     for tag, res in all_res.items():
         if res is None:
@@ -112,13 +147,17 @@ def write_report(all_res, a, path):
         for name in a.tests:
             if name in res:
                 say("")
-                m_eval.TESTS[name][1](res[name], say)
+                TESTS[name][1](res[name], say)
     say("\n" + "=" * 100)
     say("Verdicts")
     for tag, res in all_res.items():
         if res:
-            say(f"  {tag}: " + ", ".join(f"{k} {'holds' if h else 'fails'}" for n in a.tests
-                                         for k, h in res.get(n, {}).get("holds", {}).items()))
+            vs = [(k, h) for n in a.tests for k, h in res.get(n, {}).get("holds", {}).items()]
+            if a.variant == "1b":
+                vs = list(verdicts_1b(res).items()) + vs
+            say(f"  {tag}: " + ", ".join(f"{k} {'holds' if h else 'fails'}" for k, h in vs))
+            if "rot" in res:
+                say(f"  {tag} rotation check: {res['rot']['verdict']}")
     open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     return lines
 
@@ -149,9 +188,17 @@ def main():
     ap.add_argument("--m1_words", type=int, default=60)
     ap.add_argument("--m2_words", type=int, default=48)
     ap.add_argument("--m2_gap_min", type=float, default=0.5, help="M2 counts words whose gap is at least this")
+    ap.add_argument("--variant", default="1", choices=["1", "1b"])
+    ap.add_argument("--ssai", default=os.path.join("..", "SelfSteeringAI"), help="SelfSteeringAI folder (its rotation)")
+    ap.add_argument("--read_frac", type=float, default=0.56, help="depth of the rotation's read layer (SelfSteeringAI)")
+    ap.add_argument("--rot_words", type=int, default=24, help="G1 words for the rotation check's timing prompts")
+    ap.add_argument("--rot_fit_words", type=int, default=6000)
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     a.tests = [t.strip() for t in a.tests.split(",") if t.strip()]
+    a.weighting = "gap" if a.variant == "1b" else "uniform"
+    a.ckpt_name = "memory_1b.pt" if a.variant == "1b" else "memory.pt"
+    a.prefix = "build1b" if a.variant == "1b" else "build1"
     if a.smoke:
         a.runs = os.path.join(a.runs, "smoke")
         a.device, a.dtype = "cpu", "float32"
@@ -159,8 +206,9 @@ def main():
         a.steps, a.accum, a.n_loss, a.train_words, a.gen = 6, 2, 4, 6, 24
         a.test_pairs, a.gen_words, a.m1_words, a.m2_words, a.log_every, a.ckpt_every = 2, 2, 6, 4, 3, 3
         a.m2_gap_min = -1e9
+        a.rot_words, a.rot_fit_words = 4, 150
     os.makedirs(a.runs, exist_ok=True)
-    live = os.path.join(a.runs, "build1_log.txt")
+    live = os.path.join(a.runs, f"{a.prefix}_log.txt")
 
     def say(s=""):
         print(s, flush=True)
@@ -176,7 +224,7 @@ def main():
         for mid in [m.strip() for m in a.models.split(",") if m.strip()]:
             tag = G0.MODELS.get(mid, mid.split("/")[-1])
             all_res[tag] = run_model(mid, tag, a, say)
-    path = os.path.join(a.runs, "build1_results.txt")
+    path = os.path.join(a.runs, f"{a.prefix}_results.txt" if a.tests != ["rot"] else f"{a.prefix}_rot_results.txt")
     lines = write_report(all_res, a, path)
     say("\n".join(lines))
     say(f"wrote {path}")

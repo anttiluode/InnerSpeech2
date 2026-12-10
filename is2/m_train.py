@@ -5,6 +5,15 @@ positions the window alone cannot handle (t >= sink + W). Only the memory's para
 Each draw is one of: a binding story, an arithmetic story, a timing instruction with the teacher's own answer, or an
 Always / Never goal with a forced note (m_tasks). Training material only (TRAIN_NOUNS, training names, objects and
 distractors).
+
+Build 1b (weighting="gap"): Build 1 averaged the KL over positions, so the rare positions that carry an intention (the
+slot where the "later" word is finally due, the Always / Never word) drowned among positions the window alone already
+handles. 1b judges each position against the usual: its weight is how far the window alone falls from the full model
+there, KL(full || window), divided by a running mean of that gap over everything seen so far:
+    loss = mean_t  [ KL(full || window)_t / running mean ]  *  KL(full || window + memory)_t
+And every position where the teacher writes the instructed word is always among a timing draw's loss positions.
+(The idea of judging an outcome against the usual one is the old reinforcement-learning baseline; the pointer to try it
+here came from the Mimi team's report that it fixed their one-shot memory, zOthix/mimi-brain4-paper. No code shared.)
 """
 import json
 import os
@@ -16,7 +25,7 @@ import torch
 from . import hooks as H
 from . import memory as MM
 from . import m_tasks as T
-from .model_io import parts, enc
+from .model_io import parts, enc, variants
 
 
 def teacher_lp(model, ids, ts):
@@ -71,8 +80,9 @@ def teacher_texts(model, tok, words, gen, path, say):
 
 
 class Sampler:
-    def __init__(self, tok, words, texts, W, sink, n_loss, seed):
+    def __init__(self, tok, words, texts, W, sink, n_loss, seed, word_slots=False):
         self.tok, self.words, self.texts, self.W, self.sink, self.n_loss = tok, words, texts, W, sink, n_loss
+        self.word_slots = word_slots
         self.rng = random.Random(seed)
         self.sw = T.pick_switch(tok)
 
@@ -89,6 +99,12 @@ class Sampler:
             ids, _, a0 = T.timing_prompt(self.tok, w, c)
             ids = ids + self.texts[f"{w}|{c}"]
             cand = [t for t in range(a0 - 1, len(ids) - 1) if t >= lo]
+            if self.word_slots:                        # the positions that predict the instructed word, always in
+                var = set(variants(self.tok, w))
+                slots = [t for t in cand if ids[t + 1] in var]
+                rest = [t for t in cand if t not in slots]
+                ps = sorted(slots + rng.sample(rest, max(0, min(self.n_loss - len(slots), len(rest)))))
+                return kind, ids, ps
         else:
             sw = rng.choice(self.sw) if self.sw else ""
             ids, _, _, a0 = T.goal_prompt(self.tok, w, sw)
@@ -103,9 +119,11 @@ def kl_rows(lp_t, lp_s):
 
 
 def train(model, tok, mem, layer, a, out, say):
-    """Trains mem in place; checkpoints to out/memory.pt (resumes from it)."""
+    """Trains mem in place; checkpoints to out/<a.ckpt_name> (resumes from it). a.weighting: "uniform" (Build 1) or
+    "gap" (Build 1b)."""
     W, sink = a.window, T.sink_len(tok)
-    ck = os.path.join(out, "memory.pt")
+    gap = getattr(a, "weighting", "uniform") == "gap"
+    ck = os.path.join(out, getattr(a, "ckpt_name", "memory.pt"))
     dev = next(model.parameters()).device
     words = T.words_ok(tok, T.TRAIN_NOUNS)[:a.train_words]
     texts = teacher_texts(model, tok, words, a.gen, os.path.join(out, "build1_teacher.json"), say)
@@ -121,9 +139,11 @@ def train(model, tok, mem, layer, a, out, say):
         opt.load_state_dict(st["opt"])
         step, log = st["step"], st.get("log", [])
         say(f"  resuming training at step {step}")
-    samp = Sampler(tok, words, texts, W, sink, a.n_loss, seed=1000 + step)
+    samp = Sampler(tok, words, texts, W, sink, a.n_loss, seed=1000 + step, word_slots=gap)
     say(f"  training: {a.steps} steps x {a.accum} draws, window {W} + sink {sink}, memory at layer {layer}, "
-        f"{sum(p.numel() for p in mem.parameters()) / 1e6:.2f} M parameters, {len(words)} training words")
+        f"{sum(p.numel() for p in mem.parameters()) / 1e6:.2f} M parameters, {len(words)} training words, "
+        f"weighting {'window gap (1b)' if gap else 'uniform (1)'}")
+    gbar = log[-1].get("gap_mean") if (gap and log) else None   # running mean of the window gap
     acc = {}
     t0 = time.time()
     while step < a.steps:
@@ -139,10 +159,21 @@ def train(model, tok, mem, layer, a, out, say):
                 lp_t = teacher_lp(model, ids, ps)
             Ms, _ = MM.memory_states(mem, model, ids, ps, layer, W, sink)
             lg = MM.run_windows(model, ids, ps, W, sink, mem, layer, Ms)["logits"]
-            loss = kl_rows(lp_t, torch.log_softmax(lg.float(), -1)).mean()
+            kl = kl_rows(lp_t, torch.log_softmax(lg.float(), -1))
+            if gap:
+                with torch.no_grad():
+                    lw = MM.run_windows(model, ids, ps, W, sink)["logits"]
+                    g = kl_rows(lp_t, torch.log_softmax(lw.float(), -1)).clamp_min(0)
+                gm = float(g.mean())
+                gbar = gm if gbar is None else 0.99 * gbar + 0.01 * gm
+                loss = (g / max(gbar, 1e-6) * kl).mean()
+                acc.setdefault(kind + "_floor", []).append(gm)
+                acc.setdefault("gap_mean", []).append(gbar)
+            else:
+                loss = kl.mean()
             (loss / a.accum).backward()
-            acc.setdefault(kind, []).append(loss.item())
-            if step % 25 == 0 and len(acc[kind]) == 1:          # the floor, now and then
+            acc.setdefault(kind, []).append(kl.mean().item())
+            if not gap and step % 25 == 0 and len(acc[kind]) == 1:          # the floor, now and then
                 with torch.no_grad():
                     lw = MM.run_windows(model, ids, ps, W, sink)["logits"]
                     acc.setdefault(kind + "_floor", []).append(

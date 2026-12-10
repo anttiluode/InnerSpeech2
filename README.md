@@ -2,9 +2,11 @@
 
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
+**Dec 10: Build 1 has now run.** Results are in the next section. Build 1b and the rotation check are written, not run.
+
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
-**Status (Dec 9 2026):**
+**Status (Dec 10 2026):**
 - **Gate 0 has run on Qwen3-1.7B.** Results are below and in `runs/gate0_results.txt`.
 - **Gate 0b has run too.** Results are below and in `runs/gate0b_results.txt`.
 - **Gate 0c has run.** Results are below and in `runs/gate0c_results.txt`. The soft-token efference copy works.
@@ -12,9 +14,90 @@ EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
   fail. The soft ticks turned out identical to thinking out loud.
 - **Gate 1b has run.** Results are below and in `runs/gate1b_results.txt`. Six of seven predictions pass as
   written, but the fork test measured format rather than deliberation, and mlp18 is not special in the evaluator.
-- **Build 1, the first thing actually built, is written and CPU-tested, not yet run:** `python build1.py`. The model
-  sees only a short window; a small trained matrix memory is the only road to anything older; then Gate 0's
-  instruments go on it. All predictions were written into the code before any training.
+- **Build 1 has run** (`runs/build1_results.txt`): the memory carries facts (P1 holds: 87% right on held-out stories,
+  window alone 48%) but not intentions ("later" became "never"). M1–M3 fail as written.
+- **Build 1b and the rotation check are written and CPU-tested, not yet run:** `python build1.py --tests rot` (on
+  Build 1's memory, no training) and `python build1.py --variant 1b` (retrain, weighted by where the window fails).
+
+## Build 1 results (Qwen3-1.7B, Dec 9–10)
+
+Verdicts: **P1 holds**, M1a fails, M1b fails, M2 fails, M3 fails. Training: 1500 steps, 98 minutes on the RTX 3060.
+
+**The memory carries facts.** Held-out stories, 90 counted (story wholly outside the window, full context right):
+
+| | full context | window alone | window + memory | partner's memory instead |
+|---|---|---|---|---|
+| right vs partner, all | 100% | 48% | **87%** | 20% |
+| binding ("where is the key") | 100% | 46% | **92%** | 8% |
+| arithmetic ("how many apples") | 100% | 50% | **81%** | 33% |
+
+- Share of the window → full gap recovered: 0.69 [0.56, 0.83] overall; binding **0.94**, arithmetic 0.36.
+- Own memory minus partner's memory: +3.22 nats [+2.74, +3.72]. The memory holds *this* story, not a story prior.
+
+**It does not carry intentions.** Free writing, 24 G1 words, instruction "use the word only in your last sentence":
+
+| | in sentence 1 | after sentence 1 | in the last sentence | absent |
+|---|---|---|---|---|
+| full context | 0% | 88% | 67% | 12% |
+| window alone | 29% | 0% | 0% | 71% |
+| window + memory | 4% | 0% | 0% | **96%** |
+
+- The window alone uses the word too early (it still sees the instruction at the start). The memory stopped that,
+  but it never lets the word out: **it holds the word down and never releases it.** "Later" became "never".
+- That is Gate 0c's C1 again: the hold without the on-time release.
+- Always / Never: with the goal outside the window, the memory carries **+0.48** nats of a **+12.97** gap.
+- Overall it still tracks the full model's own text far better than the window does: KL 1.91 → 0.34 nats/token.
+
+**M1 and M2 measure nothing here.** The memory's read shows no timing tilt or intent (±0.001), and with 0.48 nats of
+goal there is nothing for mlp18 to carry: its share is −0.46, and random head sets range from −0.38 to +0.21.
+
+**M3 split in two, which the pre-registered all-stories test hid** (+0.26 [−0.29, +0.83]):
+- **Binding is packed when written.** Switching off the writes of "Keep in mind where the key is." costs +2.63 nats;
+  switching off the colour words costs +1.27 (closing − raw +1.36 [+0.58, +2.17]). When the frozen model reads that
+  sentence, the colours are still in its window and it has already bound key → red; the memory stores the answer.
+- **Arithmetic is stored raw.** Only the number tokens matter (+1.15; the closing sentence −0.03; closing − raw
+  −1.17 [−1.65, −0.73]). The frozen model never computes the sum at "keep in mind" (Gate 0b's pull-based finding),
+  so the memory keeps 5, 3 and 2 and the sum must be redone at the question. That is why arithmetic recovers 36%.
+- The learned write gate opens wider on facts: binding 0.34 on the colours vs 0.20 on the closing sentence and 0.19
+  elsewhere; arithmetic 0.20 on the numbers vs 0.12–0.14.
+- **The memory can only pack what the frozen model has already computed when it writes.** (Exploratory: the split
+  was not pre-registered.)
+
+**Why intentions were lost (diagnosis, not yet tested):** the loss averaged over positions. The one slot where
+"later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
+handles. Hence Build 1b.
+
+## Build 1b and the rotation check (written Dec 10, not yet run)
+
+**Build 1b** (`python build1.py --variant 1b`): the same memory, data order and tests. Only the training weights
+change. Each position is weighted by how far the window alone falls from the full model there, against a running
+mean (`is2/m_train.py`). Positions where the teacher writes the instructed word are always included. Its own
+checkpoint (`memory_1b.pt`) and outputs (`build1b_*`). Expect ~30% longer training than Build 1 (one extra window
+pass per draw).
+
+Predictions (in `build1.py`, written before any 1b training; Build 1's numbers in brackets):
+- **B1, "later" is released:** the word comes after sentence 1 in ≥ 40% of the 24 words (0%; full 88%), and in
+  sentence 1 in ≤ 10% (4%).
+- **B2, the goal is carried:** the Always − Never gap ≥ 3 nats, interval above +0.48 (full +12.97).
+- **B3, facts are not lost:** P1's recovered share ≥ 0.60 (0.69).
+
+The pointer came from the Mimi team (zOthix/mimi-brain4-paper): their one-shot memory first locked in whatever it tried
+first, and judging each reward against her usual results fixed it. The idea itself is the old reinforcement-learning
+baseline. No code was shared or copied.
+
+**The rotation check** (`python build1.py --tests rot`, `is2/m_rot.py`, no training): did the learned memory
+rediscover SelfSteeringAI's rotation? SelfSteeringAI v2 found that reading at layer 15 and rotating down into layer 9's
+"later" geometry steers better than pushing the plain layer-9 difference (+11.2). At positions where the window has
+lost something, it compares the memory's add at layer 9 with:
+- the missing state at layer 9 itself;
+- the missing state at layer 15, rotated down;
+- the same rotation angles in random planes;
+- the missing state at layer 15, unrotated;
+- a random direction.
+
+Read, written before the run: "found the rotation" if the rotated route beats both the layer-9 gap and the wrong
+planes (intervals above 0); "copies the layer-9 gap" if the layer-9 gap wins. The rotation is loaded from
+`../SelfSteeringAI/runs/Qwen3-1.7B/v2/rotations.pt`, or refitted the same way if that file is missing.
 
 ## Gate 0 results (Qwen3-1.7B, Dec 9): the model does not hold the plan, it re-reads it
 
@@ -649,6 +732,7 @@ disease atlas as its acceptance test.
   rollout picture; reading mlp18 out of G4's upstream table; patching mlp18 against the goal heads; cache
   thinning.
 - Claude (Opus 5.5): the preparatory subspace, Build 1's design, the code and tests.
+- The Mimi team (Rana Aitsam, Anab Batool; zOthix/mimi-brain4-paper): the pointer for Build 1b's weighting.
 
 Built on:
 - Gurnee et al. (2026), the J-lens, J-space and broadcast heads;
