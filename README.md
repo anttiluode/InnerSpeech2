@@ -2,8 +2,8 @@
 
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
-**Dec 10: Build 1 and Build 1b have run** (results below). **Build 2, the slow field, is written and CPU-tested, not
-yet run:** `python build2.py`.
+**Dec 10: Builds 1, 1b and 2 have run** (results below). Build 2, the slow field, failed cleanly: it became a genre
+memory. It knows the answer is a colour, not which colour.
 
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
@@ -20,8 +20,7 @@ yet run:** `python build2.py`.
 - **The rotation check has run: a negative.** The memory's writes are at ~89.5° to every candidate direction.
 - **Build 1b has run:** binding now perfect (100%), arithmetic worse, "later" partly released (25% after sentence 1)
   but also used too early (17%). B1 and B2 fail, B3 holds.
-- **Build 2, the slow field** (`python build2.py`): a 128-number field on a 4-token clock that the frozen model writes
-  and that weakly writes back at four depths. Written and CPU-tested, not yet run.
+- **Build 2, the slow field, has run: all of F1–F3 fail.** The field carries the kind of thing, never the thing itself.
 
 ## Build 1 results (Qwen3-1.7B, Dec 9–10)
 
@@ -71,7 +70,46 @@ goal there is nothing for mlp18 to carry: its share is −0.46, and random head 
 "later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
 handles. Hence Build 1b.
 
-## Build 2: the slow field (`build2.py`, written Dec 10, not yet run)
+## Build 2 results (Qwen3-1.7B, Dec 10): the field became a genre memory
+
+Verdicts: **F1 fails, F2 fails, F3a fails, F3b fails.**
+
+| held-out | Build 1 (memory) | Build 2 (field) |
+|---|---|---|
+| stories right vs partner | 87% | 44% (window alone 48%) |
+| own minus partner's state put in its place | +3.22 nats | −0.01 |
+| "later": in sentence 1 / after sentence 1 / absent | 4% / 0% / 96% | 17% / 0% / 83% |
+| Always − Never gap (full +12.97) | +0.48 | +0.36 |
+
+**What it learned instead.**
+- On binding, its training loss fell from 4.1 to about 1.5 within 50 steps and then stayed at ~1.35 for the remaining
+  1,450 steps. Build 1's memory reached 0.17. About 1.35 nats is what knowing "the answer is one of the colours" buys
+  without knowing which one.
+- On held-out stories, a story's own field and its partner's field give the same answer (−0.01). The field holds
+  nothing that differs between the two stories.
+- Read through the J-lens, the field pushes the same words in every note, whatever the instructed word: Travel, Route,
+  Trail, Best, Florida. For "apple" and for "river", tick by tick, the lists are almost identical. That is the genre
+  of the task ("a walk in the park"), not the word to save. The instructed word sits at the 44th percentile under
+  "later", "avoid" and "now" alike.
+- Cutting the loop at test time changed nothing (17% / 0% / 83% either way).
+- The timescales it chose were long (median 56 tokens, up to 290), so it did try to hold something for a long time.
+
+**Why, in one line: a blur can only hold what the fast network keeps active, and Qwen keeps nothing active but the
+genre.**
+- A colour, a number or an instructed word is said once. Averaged over 4-token chunks and leaked over ~50 tokens, a
+  once-said item is a sliver.
+- What the frozen model keeps producing token after token is the genre. Gate 0 found exactly this: Qwen holds no
+  plan or fact in its activations, it re-reads its cache. So there is nothing sustained for a slow field to blur
+  except the kind of text it is writing.
+- Build 1's memory worked because it stores events, keyed per token (the delta rule), not a blur.
+- In Pinotsis and Miller's monkeys, the neurons themselves keep the item active through the delay, and the field
+  reflects that sustained activity. Here, nothing is sustained.
+
+**What this leaves for the rumination idea.** A rumination loop that passes its thoughts through this field would pass
+only the genre. Its carrier has to keep content: Build 1's event memory (87% on held-out stories), or SelfSteeringAI's
+rotated frame (topic held 68% vs 20%).
+
+## Build 2: the slow field (`build2.py`, as written Dec 10, before it ran)
 
 **The picture.** A small, low-resolution state that the big model's computation writes, and that writes back weakly
 into the big model at several depths at once. Fast token-by-token detail averages out in it; what stays coherent

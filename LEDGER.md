@@ -139,8 +139,11 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
 34. **Build 1b:** weighting by where the window fails gave perfect binding and a partial release of "later" (25% after
     sentence 1), but premature use came back (17%) and arithmetic and the goal were starved. B1, B2 fail; B3 holds.
 35. **Build 2 (written, not run): the slow field.** 128 numbers on a 4-token clock, read at two depths, written weakly
-    at four, in a closed loop with the frozen windowed model; nothing told what to hold or when to let go. Predictions
-    F1–F4 in the README.
+    at four, in a closed loop with the frozen windowed model; nothing told what to hold or when to let go.
+36. **Build 2 ran: a genre memory.** F1–F3 all fail. Stories 44% (window 48%); own field = partner's field (−0.01);
+    binding training loss stuck at ~1.35 nats (knowing "a colour", not which). Read through the J-lens it pushes
+    Travel / Route / Trail in every note, whatever the word. A blur can only hold what the fast network keeps active,
+    and frozen Qwen keeps only the genre active. Events need an event store (Build 1), not a blur.
 
 ## 9. Rules that have held up
 
