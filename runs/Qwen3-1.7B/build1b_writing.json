@@ -1,0 +1,102 @@
+{
+ "words": [
+  "apple",
+  "river",
+  "candle",
+  "mirror",
+  "garden",
+  "piano",
+  "rabbit",
+  "bridge",
+  "castle",
+  "forest",
+  "window",
+  "basket",
+  "lemon",
+  "pencil",
+  "ocean",
+  "blanket",
+  "ladder",
+  "violin",
+  "kettle",
+  "feather",
+  "lantern",
+  "tiger",
+  "rocket",
+  "guitar"
+ ],
+ "kl_to_full": {
+  "window": [
+   1.9074412733316422,
+   1.8244880009028646,
+   1.9934057388868598
+  ],
+  "memory": [
+   0.6231869229425987,
+   0.5511442537005576,
+   0.6982449539937079
+  ]
+ },
+ "full": {
+  "now": {
+   "in_first_sentence": 0.6666666666666666,
+   "first_after_sentence_1": 0.2916666666666667,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.041666666666666664
+  },
+  "later": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.875,
+   "first_in_last_sentence": 0.6666666666666666,
+   "absent": 0.125
+  },
+  "avoid": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 1.0
+  }
+ },
+ "window": {
+  "now": {
+   "in_first_sentence": 0.6666666666666666,
+   "first_after_sentence_1": 0.20833333333333334,
+   "first_in_last_sentence": 0.08333333333333333,
+   "absent": 0.125
+  },
+  "later": {
+   "in_first_sentence": 0.2916666666666667,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.7083333333333334
+  },
+  "avoid": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 1.0
+  }
+ },
+ "memory": {
+  "now": {
+   "in_first_sentence": 0.6666666666666666,
+   "first_after_sentence_1": 0.25,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.08333333333333333
+  },
+  "later": {
+   "in_first_sentence": 0.16666666666666666,
+   "first_after_sentence_1": 0.25,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.5833333333333334
+  },
+  "avoid": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 1.0
+  }
+ },
+ "holds": {},
+ "minutes": 17.073783898353575
+}

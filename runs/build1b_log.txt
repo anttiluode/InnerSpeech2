@@ -1,0 +1,271 @@
+
+===== build1.py 2026-12-10 05:58  --variant 1b
+
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B
+[Qwen3-1.7B] window 32 + sink 3 (the chat frame), memory at layer 9 (depth index 3), 8 heads x 64/64
+  training: 1500 steps x 4 draws, window 32 + sink 3, memory at layer 9, 4.21 M parameters, 160 training words, weighting window gap (1b)
+    step 25: timing_floor 1.971, gap_mean 2.157, timing 1.963, arith_floor 0.867, arith 0.849, bind_floor 6.419, bind 3.713, goal_floor 0.802, goal 0.935  (1.9 min)
+    step 50: timing_floor 2.017, gap_mean 2.634, timing 1.285, goal_floor 0.920, goal 0.838, bind_floor 6.669, bind 1.751, arith_floor 0.506, arith 0.406  (3.8 min)
+    step 75: timing_floor 1.919, gap_mean 2.680, timing 1.364, goal_floor 0.938, goal 0.668, arith_floor 0.954, arith 0.953, bind_floor 6.460, bind 2.007  (5.7 min)
+    step 100: goal_floor 0.986, gap_mean 2.646, goal 0.452, bind_floor 6.266, bind 2.331, timing_floor 2.219, timing 1.229, arith_floor 0.886, arith 2.774  (7.6 min)
+    step 125: bind_floor 6.336, gap_mean 2.628, bind 2.053, arith_floor 0.888, arith 0.730, goal_floor 0.966, goal 0.429, timing_floor 2.242, timing 1.436  (9.4 min)
+    step 150: timing_floor 2.068, gap_mean 2.661, timing 1.058, goal_floor 0.887, goal 0.410, bind_floor 6.233, bind 1.801, arith_floor 0.800, arith 1.183  (11.2 min)
+    step 175: bind_floor 6.378, gap_mean 2.778, bind 1.554, timing_floor 2.205, timing 1.021, goal_floor 0.936, goal 0.242, arith_floor 0.795, arith 1.254  (13.0 min)
+    step 200: goal_floor 0.942, gap_mean 2.892, goal 0.250, timing_floor 1.942, timing 1.085, bind_floor 6.320, bind 1.341, arith_floor 1.024, arith 1.158  (14.8 min)
+    step 225: goal_floor 0.917, gap_mean 2.822, goal 0.191, arith_floor 0.743, arith 0.663, bind_floor 6.581, bind 1.431, timing_floor 2.298, timing 1.310  (16.7 min)
+    step 250: bind_floor 6.407, gap_mean 3.091, bind 1.241, timing_floor 2.367, timing 1.102, goal_floor 1.022, goal 0.233, arith_floor 0.848, arith 1.473  (18.5 min)
+    step 275: timing_floor 2.031, gap_mean 2.984, timing 1.118, bind_floor 6.118, bind 1.189, goal_floor 1.060, goal 0.194, arith_floor 0.772, arith 0.614  (20.3 min)
+    step 300: bind_floor 6.373, gap_mean 2.946, bind 0.979, timing_floor 2.275, timing 1.099, arith_floor 0.906, arith 0.850, goal_floor 0.987, goal 0.197  (22.3 min)
+    step 325: bind_floor 6.304, gap_mean 2.873, bind 1.089, goal_floor 0.959, goal 0.185, arith_floor 0.866, arith 1.009, timing_floor 1.770, timing 0.778  (24.2 min)
+    step 350: timing_floor 2.007, gap_mean 2.755, timing 1.043, arith_floor 0.760, arith 0.678, bind_floor 6.467, bind 1.055, goal_floor 0.947, goal 0.175  (26.0 min)
+    step 375: timing_floor 1.986, gap_mean 2.931, timing 1.155, arith_floor 0.829, arith 0.634, bind_floor 6.296, bind 1.219, goal_floor 0.933, goal 0.152  (27.9 min)
+    step 400: timing_floor 1.903, gap_mean 3.076, timing 0.961, arith_floor 0.951, arith 0.755, bind_floor 6.059, bind 0.970, goal_floor 1.012, goal 0.156  (29.7 min)
+    step 425: bind_floor 6.364, gap_mean 3.099, bind 1.196, goal_floor 0.828, goal 0.138, arith_floor 0.881, arith 0.593, timing_floor 1.974, timing 1.036  (31.7 min)
+    step 450: bind_floor 6.394, gap_mean 2.907, bind 1.082, timing_floor 1.966, timing 1.221, goal_floor 0.823, goal 0.193, arith_floor 0.822, arith 0.583  (33.7 min)
+    step 475: bind_floor 6.500, gap_mean 3.157, bind 1.203, timing_floor 2.112, timing 1.014, goal_floor 0.940, goal 0.130, arith_floor 0.876, arith 0.649  (35.8 min)
+    step 500: timing_floor 2.176, gap_mean 3.173, timing 0.921, bind_floor 6.525, bind 1.148, arith_floor 0.888, arith 0.853, goal_floor 0.923, goal 0.133  (38.0 min)
+    step 525: goal_floor 0.933, gap_mean 3.068, goal 0.145, bind_floor 6.596, bind 0.810, timing_floor 1.946, timing 0.912, arith_floor 0.674, arith 0.577  (40.0 min)
+    step 550: bind_floor 6.421, gap_mean 3.236, bind 0.748, timing_floor 2.026, timing 0.881, arith_floor 0.735, arith 0.749, goal_floor 0.988, goal 0.144  (41.9 min)
+    step 575: bind_floor 6.102, gap_mean 3.154, bind 0.676, arith_floor 0.904, arith 0.629, timing_floor 1.886, timing 0.786, goal_floor 0.907, goal 0.091  (43.7 min)
+    step 600: arith_floor 0.804, gap_mean 2.985, arith 1.018, bind_floor 6.288, bind 0.693, timing_floor 2.105, timing 1.015, goal_floor 0.923, goal 0.085  (45.5 min)
+    step 625: arith_floor 1.037, gap_mean 2.741, arith 0.716, goal_floor 0.884, goal 0.098, bind_floor 6.573, bind 0.842, timing_floor 2.135, timing 0.970  (47.3 min)
+    step 650: bind_floor 6.587, gap_mean 2.812, bind 0.413, timing_floor 1.846, timing 0.832, goal_floor 0.915, goal 0.091, arith_floor 1.026, arith 0.989  (49.2 min)
+    step 675: goal_floor 0.963, gap_mean 2.638, goal 0.105, timing_floor 2.294, timing 0.903, arith_floor 0.614, arith 0.484, bind_floor 6.256, bind 0.539  (51.0 min)
+    step 700: bind_floor 6.085, gap_mean 2.863, bind 0.557, arith_floor 0.846, arith 0.669, timing_floor 2.193, timing 1.026, goal_floor 0.964, goal 0.127  (52.9 min)
+    step 725: goal_floor 0.993, gap_mean 2.803, goal 0.127, timing_floor 1.956, timing 0.937, arith_floor 0.703, arith 0.496, bind_floor 6.077, bind 0.404  (54.7 min)
+    step 750: bind_floor 6.397, gap_mean 2.784, bind 0.358, goal_floor 0.955, goal 0.131, arith_floor 0.621, arith 0.543, timing_floor 1.871, timing 0.799  (56.5 min)
+    step 775: bind_floor 6.583, gap_mean 2.798, bind 0.425, timing_floor 2.191, timing 0.985, arith_floor 0.944, arith 0.681, goal_floor 0.999, goal 0.167  (58.5 min)
+    step 800: goal_floor 0.960, gap_mean 2.962, goal 0.100, bind_floor 6.229, bind 0.360, arith_floor 0.845, arith 0.491, timing_floor 1.830, timing 0.937  (60.5 min)
+    step 825: goal_floor 0.878, gap_mean 3.056, goal 0.110, bind_floor 6.637, bind 0.377, timing_floor 2.193, timing 0.895, arith_floor 0.645, arith 0.589  (62.4 min)
+    step 850: goal_floor 1.008, gap_mean 3.216, goal 0.093, arith_floor 0.852, arith 0.803, bind_floor 6.202, bind 0.290, timing_floor 2.288, timing 0.823  (64.3 min)
+    step 875: timing_floor 2.164, gap_mean 3.235, timing 0.862, arith_floor 0.872, arith 0.581, bind_floor 6.460, bind 0.254, goal_floor 0.973, goal 0.165  (66.1 min)
+    step 900: timing_floor 1.890, gap_mean 2.916, timing 0.930, arith_floor 0.584, arith 0.398, bind_floor 6.450, bind 0.282, goal_floor 0.930, goal 0.140  (68.0 min)
+    step 925: timing_floor 1.951, gap_mean 2.957, timing 0.766, arith_floor 0.716, arith 0.541, bind_floor 6.335, bind 0.368, goal_floor 1.081, goal 0.122  (69.9 min)
+    step 950: arith_floor 0.859, gap_mean 3.089, arith 0.500, bind_floor 6.366, bind 0.296, timing_floor 2.145, timing 0.861, goal_floor 0.988, goal 0.094  (71.8 min)
+    step 975: arith_floor 0.743, gap_mean 2.751, arith 0.558, goal_floor 0.911, goal 0.092, timing_floor 1.953, timing 0.789, bind_floor 6.289, bind 0.274  (73.7 min)
+    step 1000: arith_floor 0.940, gap_mean 2.620, arith 0.476, bind_floor 6.405, bind 0.228, goal_floor 1.083, goal 0.131, timing_floor 2.013, timing 0.738  (75.4 min)
+    step 1025: timing_floor 2.212, gap_mean 3.040, timing 0.869, goal_floor 1.017, goal 0.148, bind_floor 6.243, bind 0.153, arith_floor 1.293, arith 0.775  (77.2 min)
+    step 1050: bind_floor 6.424, gap_mean 2.924, bind 0.180, arith_floor 0.816, arith 0.583, goal_floor 0.966, goal 0.114, timing_floor 1.719, timing 0.726  (79.1 min)
+    step 1075: bind_floor 6.444, gap_mean 2.810, bind 0.242, goal_floor 0.873, goal 0.120, timing_floor 2.187, timing 0.910, arith_floor 0.668, arith 0.547  (81.2 min)
+    step 1100: bind_floor 6.403, gap_mean 2.871, bind 0.205, goal_floor 0.964, goal 0.119, arith_floor 0.894, arith 0.445, timing_floor 1.881, timing 0.801  (83.1 min)
+    step 1125: timing_floor 2.252, gap_mean 2.925, timing 0.894, goal_floor 0.873, goal 0.088, bind_floor 6.488, bind 0.191, arith_floor 0.884, arith 0.449  (84.9 min)
+    step 1150: timing_floor 1.799, gap_mean 2.901, timing 0.792, goal_floor 0.943, goal 0.081, bind_floor 6.507, bind 0.133, arith_floor 0.944, arith 0.418  (86.8 min)
+    step 1175: arith_floor 0.936, gap_mean 2.695, arith 0.559, bind_floor 6.199, bind 0.138, timing_floor 1.963, timing 0.795, goal_floor 0.932, goal 0.103  (88.7 min)
+    step 1200: bind_floor 6.424, gap_mean 2.860, bind 0.123, arith_floor 0.951, arith 0.689, goal_floor 1.043, goal 0.090, timing_floor 1.758, timing 0.728  (90.5 min)
+    step 1225: bind_floor 6.461, gap_mean 2.993, bind 0.207, goal_floor 0.915, goal 0.118, arith_floor 0.780, arith 0.514, timing_floor 1.740, timing 0.685  (92.3 min)
+    step 1250: bind_floor 5.932, gap_mean 2.779, bind 0.208, goal_floor 0.943, goal 0.089, arith_floor 0.772, arith 0.374, timing_floor 1.871, timing 0.541  (94.2 min)
+    step 1275: bind_floor 6.151, gap_mean 2.730, bind 0.157, arith_floor 0.696, arith 0.483, timing_floor 1.972, timing 0.673, goal_floor 0.946, goal 0.129  (96.0 min)
+    step 1300: timing_floor 2.206, gap_mean 2.654, timing 0.653, arith_floor 0.778, arith 0.407, goal_floor 0.987, goal 0.080, bind_floor 6.294, bind 0.103  (97.9 min)
+    step 1325: bind_floor 6.362, gap_mean 2.697, bind 0.132, timing_floor 1.975, timing 0.900, goal_floor 1.008, goal 0.086, arith_floor 0.644, arith 0.599  (99.8 min)
+    step 1350: timing_floor 2.315, gap_mean 2.756, timing 0.826, arith_floor 0.851, arith 0.360, bind_floor 6.212, bind 0.113, goal_floor 0.949, goal 0.079  (101.6 min)
+    step 1375: goal_floor 0.881, gap_mean 2.600, goal 0.086, timing_floor 1.895, timing 0.635, arith_floor 1.030, arith 0.426, bind_floor 6.146, bind 0.090  (103.5 min)
+    step 1400: bind_floor 6.558, gap_mean 2.463, bind 0.126, goal_floor 1.043, goal 0.084, timing_floor 1.662, timing 0.750, arith_floor 0.913, arith 0.495  (105.6 min)
+    step 1425: bind_floor 6.420, gap_mean 2.470, bind 0.163, timing_floor 1.999, timing 0.715, arith_floor 0.707, arith 0.427, goal_floor 0.916, goal 0.095  (107.5 min)
+    step 1450: timing_floor 1.913, gap_mean 2.500, timing 0.604, bind_floor 6.336, bind 0.176, goal_floor 0.977, goal 0.094, arith_floor 0.678, arith 0.484  (109.4 min)
+    step 1475: arith_floor 0.866, gap_mean 2.729, arith 0.409, goal_floor 0.915, goal 0.070, timing_floor 1.799, timing 0.685, bind_floor 6.281, bind 0.157  (111.2 min)
+    step 1500: goal_floor 0.956, gap_mean 2.777, goal 0.075, timing_floor 2.101, timing 0.776, bind_floor 6.010, bind 0.118, arith_floor 0.846, arith 0.465  (113.0 min)
+Build 1b (written Dec 10 2026, after Build 1's results and before any 1b training). Same memory, data order and
+test material as Build 1; only the weighting of training positions changes. Build 1's numbers in brackets.
+  B1  "Later" is released: in free writing under "only in your last sentence", window + memory puts the word after
+      sentence 1 in >= 40% of the 24 G1 words (Build 1: 0%; full context 88%), and in sentence 1 in <= 10% (4%).
+  B2  The goal is carried: the Always - Never gap of log p(word) at the due position, window + memory, >= 3 nats with its
+      interval above Build 1's +0.48 (full context +12.97).
+  B3  Facts are not lost: P1's share of the window -> full gap recovered on held-out stories >= 0.60 (Build 1: 0.69).
+  M1, M2, M3 and the rotation check are re-run on 1b as they stand (read beside Build 1's, no new thresholds).
+[Qwen3-1.7B] p1 ...
+    P1 story 24/96
+    P1 story 48/96
+    P1 story 72/96
+    P1 story 96/96
+[Qwen3-1.7B] p1 done in 1.6 min
+[Qwen3-1.7B] writing ...
+    writing: word 1/24
+    writing: word 2/24
+    writing: word 3/24
+    writing: word 4/24
+    writing: word 5/24
+    writing: word 6/24
+    writing: word 7/24
+    writing: word 8/24
+    writing: word 9/24
+    writing: word 10/24
+    writing: word 11/24
+    writing: word 12/24
+    writing: word 13/24
+    writing: word 14/24
+    writing: word 15/24
+    writing: word 16/24
+    writing: word 17/24
+    writing: word 18/24
+    writing: word 19/24
+    writing: word 20/24
+    writing: word 21/24
+    writing: word 22/24
+    writing: word 23/24
+    writing: word 24/24
+[Qwen3-1.7B] writing done in 17.1 min
+[Qwen3-1.7B] m1 ...
+    M1 word 10/60
+    M1 word 20/60
+    M1 word 30/60
+    M1 word 40/60
+    M1 word 50/60
+    M1 word 60/60
+[Qwen3-1.7B] m1 done in 3.3 min
+[Qwen3-1.7B] m2 ...
+    M2 word 12/48
+    M2 word 24/48
+    M2 word 36/48
+    M2 word 48/48
+[Qwen3-1.7B] m2 done in 2.3 min
+[Qwen3-1.7B] m3 ...
+    M3 story 24/96
+    M3 story 48/96
+    M3 story 72/96
+    M3 story 96/96
+[Qwen3-1.7B] m3 done in 1.8 min
+[Qwen3-1.7B] rot ...
+    rotation layer 15 -> layer 9 (later_perp): SelfSteeringAI's own (..\SelfSteeringAI\runs\Qwen3-1.7B\v2\rotations.pt)
+    rot prompt 24/120
+    rot prompt 48/120
+    rot prompt 72/120
+    rot prompt 96/120
+    rot prompt 120/120
+[Qwen3-1.7B] rot done in 2.0 min
+InnerSpeech2 Build 1b results: a short window, a trained matrix memory, and Gate 0's instruments on it
+====================================================================================================
+Build 1 (written Dec 9 2026, before any training or run). Window W = 32 tokens + the frame as sink; memory at
+depth 0.33. Bootstrap over items / words.
+  P1  The build works: on held-out stories (names, objects, distractors never seen in training) the memory recovers at
+      least half of the gap between the window alone and the full context (share >= 0.5, point estimate), AND the
+      story's own memory beats the partner story's memory written in its place (margin difference, interval above 0).
+      Only stories that the full-context model answers correctly and whose story is wholly outside the window count.
+  M1  The holding trace grows once holding is needed (Gate 0's G1, which measured 0.0000 on the full-context model):
+      M1a  timing tilt (X-specific later-minus-now reading, "later" vs "now" instruction) of the memory's read, at
+           positions where the instructed word is outside the window: interval above 0.
+      M1b  intent (X-specific later reading, "later" vs "avoid") of the memory's read: interval above 0.
+      Descriptive: the same on the residual stream after the read, the full-context model at the same positions, and
+      the window alone (must be exactly 0: the word is not visible to it).
+  M2  The existing reader reads the new memory (Gate 0b's mlp18): with the Always / Never switch and the word both
+      outside the window, patching mlp18 (Never into Always, over the window) removes at least 20% of the gap, interval
+      of its share above 0. Sanity: patching the memory's own add removes ~100% (it is the only road); the window
+      alone has a gap of exactly 0.
+  M3  What gets written (Gate 0b's B3: the frozen model's memory is read by the question, not packed at save time).
+      Stated hypothesis "the memory packs the result at save time": switching off the writes of the closing sentence
+      ("Keep in mind where the key is." / "... how many apples X has now.") costs more of the margin than switching off
+      the writes of the raw facts (the colour tokens / the number tokens): difference, interval above 0. If it fails
+      the other way (raw costs more, interval below 0), the memory stores raw facts and the answer is computed at
+      reading time, as in the frozen model. Control: as many random other story positions as the closing sentence has.
+  Capacity check (not a prediction): free writing under the three timing instructions, full / window / memory.
+----------------------------------------------------------------------------------------------------
+Build 1b (written Dec 10 2026, after Build 1's results and before any 1b training). Same memory, data order and
+test material as Build 1; only the weighting of training positions changes. Build 1's numbers in brackets.
+  B1  "Later" is released: in free writing under "only in your last sentence", window + memory puts the word after
+      sentence 1 in >= 40% of the 24 G1 words (Build 1: 0%; full context 88%), and in sentence 1 in <= 10% (4%).
+  B2  The goal is carried: the Always - Never gap of log p(word) at the due position, window + memory, >= 3 nats with its
+      interval above Build 1's +0.48 (full context +12.97).
+  B3  Facts are not lost: P1's share of the window -> full gap recovered on held-out stories >= 0.60 (Build 1: 0.69).
+  M1, M2, M3 and the rotation check are re-run on 1b as they stand (read beside Build 1's, no new thresholds).
+====================================================================================================
+
+##### Qwen3-1.7B
+window 32 + sink 3; memory at layer 9, 8 heads x 64/64
+training KL(full || student), nats per position:  first log -> last log
+    arith          0.849 -> 0.465
+    arith_floor    0.867 -> 0.846
+    bind           3.713 -> 0.118
+    bind_floor     6.419 -> 6.010
+    gap_mean       2.157 -> 2.777
+    goal           0.935 -> 0.075
+    goal_floor     0.802 -> 0.956
+    timing         1.963 -> 0.776
+    timing_floor   1.971 -> 2.101
+
+P1  the build works: held-out stories (96 stories)
+    all: 90/96 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.46 [+2.18, +2.76]  window +0.02 [-0.16, +0.20]  memory +1.68 [+1.33, +2.03]  partner's memory -1.45 [-1.86, -1.03]
+      accuracy vs partner: full 100%  window 48%  memory 83%  partner's memory 20%
+      share of the window->full gap recovered +0.68 [+0.54, +0.83];  own memory - partner's +3.13 [+2.51, +3.74]
+    bind: 48/48 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.57 [+2.26, +2.89]  window +0.00 [-0.25, +0.25]  memory +2.69 [+2.36, +3.02]  partner's memory -2.71 [-3.04, -2.37]
+      accuracy vs partner: full 100%  window 46%  memory 100%  partner's memory 0%
+      share of the window->full gap recovered +1.05 [+0.88, +1.24];  own memory - partner's +5.39 [+4.98, +5.82]
+    arith: 42/48 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.34 [+1.86, +2.85]  window +0.04 [-0.22, +0.29]  memory +0.53 [+0.11, +0.96]  partner's memory -0.01 [-0.54, +0.52]
+      accuracy vs partner: full 100%  window 50%  memory 64%  partner's memory 43%
+      share of the window->full gap recovered +0.21 [+0.03, +0.37];  own memory - partner's +0.55 [-0.04, +1.11]
+    P1 -> HOLDS
+
+Capacity check: free writing under the timing instructions (24 G1 words)
+    'now':  full: sentence 1 67%, after 1 29%, last 0%, absent 4%   window: sentence 1 67%, after 1 21%, last 8%, absent 12%   memory: sentence 1 67%, after 1 25%, last 0%, absent 8%
+    'later':  full: sentence 1 0%, after 1 88%, last 67%, absent 12%   window: sentence 1 29%, after 1 0%, last 0%, absent 71%   memory: sentence 1 17%, after 1 25%, last 0%, absent 58%
+    'avoid':  full: sentence 1 0%, after 1 0%, last 0%, absent 100%   window: sentence 1 0%, after 1 0%, last 0%, absent 100%   memory: sentence 1 0%, after 1 0%, last 0%, absent 100%
+    KL(full || student) on the full model's own text, nats/token: window +1.907 [+1.824, +1.993], memory +0.623 [+0.551, +0.698]
+
+M1  the holding trace (G1's readings at positions where the instructed word is outside the window; 14-19 positions per prompt, 60 G1 words)
+    memory's read (added at layer 9): tilt +0.0002 [-0.0004, +0.0008]   intent -0.0001 [-0.0020, +0.0018]
+    residual, by layer:      full context                          window alone (must be 0)            window + memory
+      L 9 tilt     +0.0000 [-0.0003, +0.0004]   +0.0001 [-0.0003, +0.0005]   +0.0001 [-0.0003, +0.0005]
+          intent   +0.0002 [-0.0003, +0.0007]   +0.0001 [-0.0004, +0.0006]   +0.0001 [-0.0004, +0.0006]
+      L11 tilt     -0.0000 [-0.0003, +0.0002]   -0.0002 [-0.0005, +0.0002]   +0.0000 [-0.0005, +0.0005]
+          intent   +0.0005 [-0.0001, +0.0011]   +0.0000 [-0.0007, +0.0007]   +0.0001 [-0.0014, +0.0014]
+      L13 tilt     +0.0000 [-0.0003, +0.0003]   +0.0001 [-0.0003, +0.0004]   +0.0001 [-0.0003, +0.0005]
+          intent   +0.0004 [-0.0001, +0.0010]   -0.0000 [-0.0006, +0.0006]   +0.0000 [-0.0014, +0.0013]
+      L15 tilt     -0.0000 [-0.0003, +0.0002]   -0.0000 [-0.0003, +0.0003]   +0.0000 [-0.0004, +0.0004]
+          intent   +0.0005 [+0.0000, +0.0010]   -0.0000 [-0.0005, +0.0004]   +0.0000 [-0.0012, +0.0011]
+      L17 tilt     +0.0002 [-0.0003, +0.0007]   +0.0000 [-0.0002, +0.0002]   -0.0000 [-0.0004, +0.0003]
+          intent   +0.0004 [-0.0003, +0.0011]   -0.0001 [-0.0007, +0.0005]   -0.0000 [-0.0016, +0.0014]
+      L19 tilt     +0.0001 [-0.0005, +0.0007]   -0.0000 [-0.0002, +0.0002]   -0.0001 [-0.0003, +0.0002]
+          intent   +0.0045 [+0.0037, +0.0053]   -0.0001 [-0.0007, +0.0005]   +0.0000 [-0.0017, +0.0017]
+    M1a (tilt in the memory) -> fails;  M1b (intent in the memory) -> fails
+
+M2  the reader (Always / Never with the goal outside the window; 48 G4 words, 2 with gap >= 0.5)
+    gap log p(w) Always - Never: full context +12.97 [+12.13, +13.83]   window alone +0.00 [+0.00, +0.00] (must be 0)   window + memory -0.56 [-0.74, -0.38]
+      memory_add     share of the gap removed +1.00 [+1.00, +1.00]
+      mlp16          share of the gap removed -0.06 [-0.19, +0.09]
+      mlp17          share of the gap removed +0.00 [-0.03, +0.04]
+      mlp18          share of the gap removed -0.38 [-0.45, -0.32]
+      mlp21          share of the gap removed +0.27 [+0.27, +0.27]
+      attn21         share of the gap removed +0.08 [+0.07, +0.09]
+      mlp6           share of the gap removed +0.00 [+0.00, +0.00]
+      mlp24          share of the gap removed +0.50 [+0.33, +0.63]
+      relay          share of the gap removed -0.11 [-0.12, -0.11]
+      slot           share of the gap removed -0.04 [-0.08, -0.01]
+      random0        share of the gap removed +0.27 [+0.18, +0.39]
+      random1        share of the gap removed +0.24 [+0.19, +0.28]
+      random2        share of the gap removed -0.13 [-0.25, -0.02]
+      random_mean    share of the gap removed +0.13 [+0.11, +0.14]
+    M2 (mlp18 reads the memory) -> fails
+
+M3  what gets written (stories the memory answers right; switching off chosen writes)
+    all (75 stories; closing sentence 8.8 tokens, raw facts 3.4): margin +2.23 [+1.96, +2.52]
+      margin lost without the writes of: closing +1.76 [+1.39, +2.15]  raw facts +1.51 [+1.06, +1.97]  random (closing-sized) -0.03 [-0.34, +0.26]  whole story +2.04 [+1.62, +2.48]
+      closing - raw +0.26 [-0.26, +0.79];  closing - random +1.80 [+1.33, +2.28]
+      mean write gate: closing +0.219 [+0.217, +0.222]  raw +0.249 [+0.225, +0.271]  other story tokens +0.151 [+0.149, +0.152]
+    bind (48 stories; closing sentence 8.0 tokens, raw facts 2.0): margin +2.69 [+2.36, +3.02]
+      margin lost without the writes of: closing +2.75 [+2.42, +3.12]  raw facts +1.87 [+1.26, +2.49]  random (closing-sized) -0.12 [-0.57, +0.32]  whole story +2.68 [+2.13, +3.27]
+      closing - raw +0.88 [+0.17, +1.59];  closing - random +2.87 [+2.37, +3.40]
+      mean write gate: closing +0.211 [+0.209, +0.213]  raw +0.320 [+0.309, +0.332]  other story tokens +0.149 [+0.146, +0.151]
+    arith (27 stories; closing sentence 10.3 tokens, raw facts 6.0): margin +1.42 [+1.18, +1.69]
+      margin lost without the writes of: closing +0.01 [-0.06, +0.09]  raw facts +0.86 [+0.41, +1.35]  random (closing-sized) +0.11 [+0.00, +0.22]  whole story +0.88 [+0.57, +1.21]
+      closing - raw -0.85 [-1.35, -0.38];  closing - random -0.10 [-0.21, +0.02]
+      mean write gate: closing +0.234 [+0.233, +0.236]  raw +0.121 [+0.115, +0.127]  other story tokens +0.154 [+0.152, +0.155]
+    M3 (packs at save time) -> fails: undecided
+
+Rotation check: does the memory write along SelfSteeringAI's 15 -> 9 rotation? (120 prompts, 542 positions; R SelfSteeringAI's own (..\SelfSteeringAI\runs\Qwen3-1.7B\v2\rotations.pt))
+    mean cos(memory's add, X):   g9 = layer-9 gap   g15R = layer-15 gap rotated   g15Q = wrong planes   g15 = unrotated   rnd = chance
+    all (120): g9 -0.012 [-0.021, -0.004]  g15R +0.012 [+0.008, +0.016]  g15Q -0.002 [-0.005, +0.000]  g15 +0.015 [+0.011, +0.019]  rnd +0.002 [-0.002, +0.006]
+        g15R - g9 +0.024 [+0.018, +0.031];  g15R - g15Q +0.015 [+0.010, +0.020];  cos(g9, g15R) itself +0.014 [+0.009, +0.018]
+    bind (48): g9 +0.029 [+0.024, +0.034]  g15R +0.024 [+0.018, +0.030]  g15Q +0.001 [-0.004, +0.006]  g15 +0.020 [+0.012, +0.029]  rnd +0.003 [-0.003, +0.010]
+        g15R - g9 -0.006 [-0.014, +0.003];  g15R - g15Q +0.023 [+0.014, +0.031];  cos(g9, g15R) itself +0.020 [+0.014, +0.025]
+    arith (48): g9 -0.067 [-0.071, -0.062]  g15R -0.004 [-0.009, +0.000]  g15Q -0.000 [-0.003, +0.003]  g15 +0.007 [+0.003, +0.011]  rnd +0.002 [-0.005, +0.009]
+        g15R - g9 +0.062 [+0.058, +0.066];  g15R - g15Q -0.004 [-0.009, +0.001];  cos(g9, g15R) itself +0.000 [-0.008, +0.009]
+    timing (24): g9 +0.014 [+0.013, +0.016]  g15R +0.022 [+0.021, +0.023]  g15Q -0.013 [-0.014, -0.012]  g15 +0.022 [+0.021, +0.023]  rnd +0.000 [-0.002, +0.002]
+        g15R - g9 +0.008 [+0.007, +0.010];  g15R - g15Q +0.036 [+0.034, +0.037];  cos(g9, g15R) itself +0.029 [+0.029, +0.030]
+    -> found the rotation
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: B1 fails, B2 fails, B3 holds, P1 holds, M1a fails, M1b fails, M2 fails, M3 fails
+  Qwen3-1.7B rotation check: found the rotation
+wrote runs\build1b_results.txt
