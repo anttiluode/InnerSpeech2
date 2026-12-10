@@ -3,8 +3,8 @@
 EDIT: Degenerated a lot. Did not use the findings. Build 1 was never ran.
 
 **Dec 10: Builds 1, 1b and 2 have run** (results below). Build 2, the slow field, failed cleanly: it became a genre
-memory. It knows the answer is a colour, not which colour. **Build 3, rumination** (`python ruminate.py`), is written
-and CPU-tested, not yet run.
+memory. It knows the answer is a colour, not which colour. **Build 3, rumination, has run:** the imagined future is a bad
+*direction* but a good *alarm* (results below).
 
 **Start with [LEDGER.md](LEDGER.md)**: everything found across the repos so far, in one list.
 
@@ -71,7 +71,54 @@ goal there is nothing for mlp18 to carry: its share is −0.46, and random head 
 "later" matters, where the word is finally due, is a tiny share of the loss next to ordinary text the window already
 handles. Hence Build 1b.
 
-## Build 3: rumination (`ruminate.py`, written Dec 10, not yet run)
+## Build 3 results (Qwen3-1.7B, Dec 10): the future is an alarm, not a direction
+
+Verdicts: **U1 fails, U2 fails, U3 fails, U4 holds** (with a caveat).
+
+| condition (dose 0.8 unless noted) | A wins | perplexity |
+|---|---|---|
+| none | 0.20 | 0.28 |
+| past (remembered frame, open loop) | **0.88** | 1.78 |
+| past @0.4 | 0.54 | 0.67 |
+| pvf (past − foreseen future) | 0.61 | 1.58 |
+| rum (3 rounds) | 0.68 | 1.51 |
+| shuffled (past − another item's future) | 0.70 | 1.70 |
+| future (toward the imagined future) | 0.39 | 1.69 |
+| fvn / nvf (future − now / now − future) | 0.45 / 0.07 | 1.82 / 1.52 |
+| field (Build 2's blur as carrier) | 0.23 | 2.13 |
+| random | 0.25 | 1.54 |
+| SelfSteeringAI v2, closed loop, its own run | 0.68 | 0.61 |
+
+**What failed, and why:**
+- **The future is a bad direction.** Subtracting the foreseen future from the past (pvf) does worse than the past
+  alone (−9.7 [−15.7, −3.7]). The breakdown says why: when the imagined future was already on topic, pvf wins only
+  30%. Subtracting a good future subtracts the topic itself. When the future drifts, pvf wins 67%, about as much as a
+  shuffled future (67%) and below the past alone (87%). The item's own future adds nothing a generic subtraction does
+  not.
+- **now − future pulls toward the squirrel** (0.07), as Neon warned: the "now" is the squirrel paragraph.
+- **The blur as a carrier is worse than doing nothing** at 0.4 (0.07), and close to nothing at 0.8 (0.23).
+
+**U4 holds, with a caveat.** Three rounds beat one look (+6.4 [+2.0, +10.9]), and the imagined futures come back to
+the topic round by round (0.18 → 0.80 at 0.8). But the accumulated direction is a sum of (past − future) terms, so as
+rounds pass the shared past term dominates: rumination likely works by drifting back toward the remembered frame, not
+by foresight. Its round-3 imagined future predicts the real outcome only 55% of the time.
+
+**What works: foresight as an alarm** (found after the run; exploratory):
+- The 48-token silent look-ahead predicts whether the real 100-token continuation will drift: 95% agreement. When the
+  imagined future is on topic, the unsteered model keeps its topic 90% of the time; when it drifts, 4%.
+- Caveat: the look-ahead is the same greedy path as the start of the real continuation, so much of this agreement is
+  built in. It still says that 48 tokens of silent future are enough to see a 100-token drift coming.
+- Used as a gate (push only when the imagined future drifts), the past frame keeps its 0.88 with less fluency damage
+  (perplexity 1.78 → 1.53); pvf rises from 0.61 to 0.71.
+
+**The division of labour this leaves:**
+- **The frame (the remembered past) says what to steer toward.** P, the mean layer-15 state over the model's own
+  first sentences, carried by the rotation.
+- **Foresight says when.** A silent look-ahead sees the drift before it happens.
+- **The rotation into "later" says how.**
+- The blur (Build 2) learned a broader frame, the genre of the task, which does not steer.
+
+## Build 3: rumination (`ruminate.py`, as written Dec 10, before it ran)
 
 **The question:** can the model relate to its own future, foresee where it is heading, and change what it writes
 *now* because of it, with nothing trained and nothing told?

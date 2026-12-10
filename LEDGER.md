@@ -147,6 +147,11 @@ What is missing is **staying before the decision**: branches, plus an evaluator.
 37. **Build 3 (written, not run): rumination.** Imagine 48 tokens silently, discard them, keep the gist, push the
     present along (past − foreseen future) through SelfSteeringAI's rotation; three-round rumination arm. On the
     squirrel task, where unsteered Qwen keeps its topic only 20% of the time. Predictions U1–U4.
+38. **Build 3 ran: the future is an alarm, not a direction.** U1–U3 fail: past − future (0.61) < past alone (0.88);
+    subtracting an on-topic future erases the topic (30%); own future no better than a shuffled one. U4 holds (3 rounds
+    > 1), probably by drifting back to the past frame. A 48-token silent look-ahead predicts the 100-token drift 95%
+    (much of it built in: same greedy path); as a gate it keeps the wins with less damage. Frame = what, foresight =
+    when, rotation = how.
 
 ## 9. Rules that have held up
 
