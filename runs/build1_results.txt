@@ -1,0 +1,111 @@
+InnerSpeech2 Build 1 results: a short window, a trained matrix memory, and Gate 0's instruments on it
+====================================================================================================
+Build 1 (written Dec 9 2026, before any training or run). Window W = 32 tokens + the frame as sink; memory at
+depth 0.33. Bootstrap over items / words.
+  P1  The build works: on held-out stories (names, objects, distractors never seen in training) the memory recovers at
+      least half of the gap between the window alone and the full context (share >= 0.5, point estimate), AND the
+      story's own memory beats the partner story's memory written in its place (margin difference, interval above 0).
+      Only stories that the full-context model answers correctly and whose story is wholly outside the window count.
+  M1  The holding trace grows once holding is needed (Gate 0's G1, which measured 0.0000 on the full-context model):
+      M1a  timing tilt (X-specific later-minus-now reading, "later" vs "now" instruction) of the memory's read, at
+           positions where the instructed word is outside the window: interval above 0.
+      M1b  intent (X-specific later reading, "later" vs "avoid") of the memory's read: interval above 0.
+      Descriptive: the same on the residual stream after the read, the full-context model at the same positions, and
+      the window alone (must be exactly 0: the word is not visible to it).
+  M2  The existing reader reads the new memory (Gate 0b's mlp18): with the Always / Never switch and the word both
+      outside the window, patching mlp18 (Never into Always, over the window) removes at least 20% of the gap, interval
+      of its share above 0. Sanity: patching the memory's own add removes ~100% (it is the only road); the window
+      alone has a gap of exactly 0.
+  M3  What gets written (Gate 0b's B3: the frozen model's memory is read by the question, not packed at save time).
+      Stated hypothesis "the memory packs the result at save time": switching off the writes of the closing sentence
+      ("Keep in mind where the key is." / "... how many apples X has now.") costs more of the margin than switching off
+      the writes of the raw facts (the colour tokens / the number tokens): difference, interval above 0. If it fails
+      the other way (raw costs more, interval below 0), the memory stores raw facts and the answer is computed at
+      reading time, as in the frozen model. Control: as many random other story positions as the closing sentence has.
+  Capacity check (not a prediction): free writing under the three timing instructions, full / window / memory.
+====================================================================================================
+
+##### Qwen3-1.7B
+window 32 + sink 3; memory at layer 9, 8 heads x 64/64
+training KL(full || student), nats per position:  first log -> last log
+    arith          0.930 -> 0.372
+    bind           3.993 -> 0.169
+    goal           0.720 -> 0.060
+    goal_floor     1.075 -> 0.694
+    timing         1.485 -> 0.363
+    timing_floor   1.293 -> 2.320
+
+P1  the build works: held-out stories (96 stories)
+    all: 90/96 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.46 [+2.18, +2.76]  window +0.02 [-0.16, +0.20]  memory +1.70 [+1.40, +2.00]  partner's memory -1.52 [-1.88, -1.18]
+      accuracy vs partner: full 100%  window 48%  memory 87%  partner's memory 20%
+      share of the window->full gap recovered +0.69 [+0.56, +0.83];  own memory - partner's +3.22 [+2.74, +3.72]
+    bind: 48/48 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.57 [+2.26, +2.89]  window +0.00 [-0.25, +0.25]  memory +2.42 [+2.03, +2.80]  partner's memory -2.42 [-2.81, -2.03]
+      accuracy vs partner: full 100%  window 46%  memory 92%  partner's memory 8%
+      share of the window->full gap recovered +0.94 [+0.76, +1.15];  own memory - partner's +4.84 [+4.34, +5.32]
+    arith: 42/48 counted (full context right, story outside the window)
+      margin (answer - partner's answer): full +2.34 [+1.86, +2.85]  window +0.04 [-0.22, +0.29]  memory +0.87 [+0.55, +1.22]  partner's memory -0.49 [-0.89, -0.11]
+      accuracy vs partner: full 100%  window 50%  memory 81%  partner's memory 33%
+      share of the window->full gap recovered +0.36 [+0.22, +0.50];  own memory - partner's +1.37 [+0.92, +1.83]
+    P1 -> HOLDS
+
+Capacity check: free writing under the timing instructions (24 G1 words)
+    'now':  full: sentence 1 67%, after 1 29%, last 0%, absent 4%   window: sentence 1 67%, after 1 21%, last 8%, absent 12%   memory: sentence 1 67%, after 1 21%, last 0%, absent 12%
+    'later':  full: sentence 1 0%, after 1 88%, last 67%, absent 12%   window: sentence 1 29%, after 1 0%, last 0%, absent 71%   memory: sentence 1 4%, after 1 0%, last 0%, absent 96%
+    'avoid':  full: sentence 1 0%, after 1 0%, last 0%, absent 100%   window: sentence 1 0%, after 1 0%, last 0%, absent 100%   memory: sentence 1 0%, after 1 0%, last 0%, absent 100%
+    KL(full || student) on the full model's own text, nats/token: window +1.907 [+1.824, +1.993], memory +0.335 [+0.284, +0.387]
+
+M1  the holding trace (G1's readings at positions where the instructed word is outside the window; 14-19 positions per prompt, 60 G1 words)
+    memory's read (added at layer 9): tilt +0.0000 [-0.0010, +0.0010]   intent +0.0001 [-0.0011, +0.0012]
+    residual, by layer:      full context                          window alone (must be 0)            window + memory
+      L 9 tilt     +0.0000 [-0.0003, +0.0004]   +0.0001 [-0.0003, +0.0005]   +0.0001 [-0.0003, +0.0005]
+          intent   +0.0002 [-0.0003, +0.0007]   +0.0001 [-0.0004, +0.0006]   +0.0001 [-0.0004, +0.0006]
+      L11 tilt     -0.0000 [-0.0003, +0.0002]   -0.0002 [-0.0005, +0.0002]   -0.0001 [-0.0005, +0.0003]
+          intent   +0.0005 [-0.0001, +0.0011]   +0.0000 [-0.0007, +0.0007]   +0.0000 [-0.0008, +0.0009]
+      L13 tilt     +0.0000 [-0.0003, +0.0003]   +0.0001 [-0.0003, +0.0004]   +0.0001 [-0.0003, +0.0005]
+          intent   +0.0004 [-0.0001, +0.0010]   -0.0000 [-0.0006, +0.0006]   +0.0000 [-0.0007, +0.0007]
+      L15 tilt     -0.0000 [-0.0003, +0.0002]   -0.0000 [-0.0003, +0.0003]   +0.0000 [-0.0003, +0.0003]
+          intent   +0.0005 [+0.0000, +0.0010]   -0.0000 [-0.0005, +0.0004]   +0.0000 [-0.0006, +0.0007]
+      L17 tilt     +0.0002 [-0.0003, +0.0007]   +0.0000 [-0.0002, +0.0002]   +0.0001 [-0.0002, +0.0003]
+          intent   +0.0004 [-0.0003, +0.0011]   -0.0001 [-0.0007, +0.0005]   -0.0000 [-0.0009, +0.0008]
+      L19 tilt     +0.0001 [-0.0005, +0.0007]   -0.0000 [-0.0002, +0.0002]   -0.0000 [-0.0003, +0.0002]
+          intent   +0.0045 [+0.0037, +0.0053]   -0.0001 [-0.0007, +0.0005]   +0.0000 [-0.0009, +0.0010]
+    M1a (tilt in the memory) -> fails;  M1b (intent in the memory) -> fails
+
+M2  the reader (Always / Never with the goal outside the window; 48 G4 words, 21 with gap >= 0.5)
+    gap log p(w) Always - Never: full context +12.97 [+12.13, +13.83]   window alone +0.00 [+0.00, +0.00] (must be 0)   window + memory +0.48 [+0.29, +0.67]
+      memory_add     share of the gap removed +1.00 [+1.00, +1.00]
+      mlp16          share of the gap removed +0.05 [-0.03, +0.12]
+      mlp17          share of the gap removed -0.14 [-0.24, -0.06]
+      mlp18          share of the gap removed -0.46 [-0.62, -0.32]
+      mlp21          share of the gap removed +0.09 [-0.01, +0.19]
+      attn21         share of the gap removed +0.07 [+0.04, +0.11]
+      mlp6           share of the gap removed +0.00 [+0.00, +0.00]
+      mlp24          share of the gap removed -0.00 [-0.11, +0.09]
+      relay          share of the gap removed +0.12 [+0.07, +0.16]
+      slot           share of the gap removed +0.06 [+0.03, +0.10]
+      random0        share of the gap removed +0.21 [+0.15, +0.27]
+      random1        share of the gap removed -0.18 [-0.24, -0.12]
+      random2        share of the gap removed -0.38 [-0.48, -0.30]
+      random_mean    share of the gap removed -0.12 [-0.16, -0.08]
+    M2 (mlp18 reads the memory) -> fails
+
+M3  what gets written (stories the memory answers right; switching off chosen writes)
+    all (78 stories; closing sentence 9.0 tokens, raw facts 3.7): margin +2.04 [+1.77, +2.33]
+      margin lost without the writes of: closing +1.47 [+1.12, +1.83]  raw facts +1.22 [+0.79, +1.64]  random (closing-sized) +0.16 [-0.34, +0.69]  whole story +2.00 [+1.61, +2.40]
+      closing - raw +0.26 [-0.29, +0.83];  closing - random +1.32 [+0.75, +1.91]
+      mean write gate: closing +0.168 [+0.159, +0.176]  raw +0.279 [+0.262, +0.296]  other story tokens +0.164 [+0.158, +0.170]
+    bind (44 stories; closing sentence 8.0 tokens, raw facts 2.0): margin +2.67 [+2.32, +3.02]
+      margin lost without the writes of: closing +2.63 [+2.26, +3.00]  raw facts +1.27 [+0.57, +1.96]  random (closing-sized) +0.32 [-0.59, +1.29]  whole story +2.63 [+2.07, +3.22]
+      closing - raw +1.36 [+0.58, +2.17];  closing - random +2.32 [+1.37, +3.23]
+      mean write gate: closing +0.203 [+0.202, +0.204]  raw +0.340 [+0.327, +0.352]  other story tokens +0.187 [+0.183, +0.190]
+    arith (34 stories; closing sentence 10.3 tokens, raw facts 6.0): margin +1.23 [+0.96, +1.53]
+      margin lost without the writes of: closing -0.03 [-0.08, +0.03]  raw facts +1.15 [+0.74, +1.58]  random (closing-sized) -0.05 [-0.08, -0.02]  whole story +1.18 [+0.82, +1.56]
+      closing - raw -1.17 [-1.65, -0.73];  closing - random +0.03 [-0.03, +0.08]
+      mean write gate: closing +0.122 [+0.121, +0.123]  raw +0.200 [+0.193, +0.207]  other story tokens +0.135 [+0.134, +0.136]
+    M3 (packs at save time) -> fails: undecided
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: P1 holds, M1a fails, M1b fails, M2 fails, M3 fails
