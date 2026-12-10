@@ -1,0 +1,68 @@
+InnerSpeech2 Build 2 results, arm 'main': a slow field on a windowed frozen model
+====================================================================================================
+Build 2, the slow field (written Dec 10 2026, after Build 1 and 1b and before any Build 2 training). Window 32 +
+the frame as sink, as in Build 1. Build 1 / Build 1b numbers in brackets.
+  F1  It works: on held-out stories the field recovers at least half of the window -> full gap (share >= 0.5, point
+      estimate) [0.69 / 0.68], AND the story's own field beats the partner story's field injected in its place
+      (margin difference, interval above 0).
+  F2  "Later" is released on time: under "use the word only in your last sentence", in free writing on the 24 G1
+      nouns, the word comes after sentence 1 in >= 40% [0% / 25%] and in sentence 1 in <= 10% [4% / 17%].
+  F3  Hold, then let go, without any reset built in. Read the field's own push at the first write layer through the
+      J-lens "later" directions of that layer (a percentile rank among ~8000 words; lower = pushed harder):
+      F3a  while the word is still due (from the start of the note until it is first written), the instructed word is
+           pushed harder under "later" than under "avoid": avoid - later percentile, paired by word, interval above 0.
+      F3b  once the word has been written, the field lets go: its percentile after the word minus before, over the
+           notes where it is written, interval above 0.
+  F4  (only if the other arms are trained: --arm severed, --arm single) The loop and the reach matter: the main field
+      beats the field with feedback cut and the field written only at one layer, by >= 10 points on F2's
+      "after sentence 1" rate and on F1's recovered share.
+  Descriptive: the Always / Never gap at the due position [+0.48 / -0.56; full +12.97]; uses of the word per note
+  (does a released word repeat?); the same free writing with the loop cut at test time; the learned timescales.
+====================================================================================================
+
+##### Qwen3-1.7B: field 128 dims, 4-token clock, read [11, 15], write [9, 13, 17, 21]
+training KL(full || student), nats per position:  first log -> last log
+    arith          0.858 -> 0.629
+    arith_floor    0.904 -> 0.137
+    bind           4.129 -> 1.350
+    bind_floor     7.582 -> 6.149
+    goal           0.758 -> 0.057
+    goal_floor     nan -> 0.689
+    timing         1.723 -> 0.511
+    timing_floor   1.481 -> 1.827
+learned timescales (tokens): min 7, quartiles 23 / 56 / 121, max 290  (started 8 .. 256)
+
+F1  held-out stories (96)
+    all (90 counted): margin full +2.46 [+2.18, +2.76]  window +0.02 [-0.16, +0.20]  field +0.04 [-0.11, +0.19]  partner's field +0.05 [-0.09, +0.20]
+      right vs partner: full 100%  window 48%  field 44%  partner's field 46%;  gap recovered +0.01 [-0.07, +0.08];  own - partner's -0.01 [-0.03, +0.00]
+    bind (48 counted): margin full +2.57 [+2.26, +2.89]  window +0.00 [-0.25, +0.25]  field +0.00 [-0.09, +0.09]  partner's field -0.00 [-0.09, +0.09]
+      right vs partner: full 100%  window 46%  field 42%  partner's field 42%;  gap recovered +0.00 [-0.11, +0.10];  own - partner's +0.00 [-0.02, +0.02]
+    arith (42 counted): margin full +2.34 [+1.86, +2.85]  window +0.04 [-0.22, +0.29]  field +0.08 [-0.22, +0.39]  partner's field +0.11 [-0.20, +0.41]
+      right vs partner: full 100%  window 50%  field 48%  partner's field 50%;  gap recovered +0.02 [-0.10, +0.11];  own - partner's -0.03 [-0.05, -0.00]
+    F1 -> fails
+
+F2  free writing under the timing instructions (24 words)
+    'now' full            sentence 1 67%, after 1 29%, last 0%, absent 4%;  uses per note 1.21 (1.26 when present)
+    'now' field           sentence 1 92%, after 1 0%, last 0%, absent 8%;  uses per note 1.46 (1.59 when present)
+    'later' full            sentence 1 0%, after 1 88%, last 67%, absent 12%;  uses per note 1.00 (1.14 when present)
+    'later' field           sentence 1 17%, after 1 0%, last 0%, absent 83%;  uses per note 0.21 (1.25 when present)
+    'later' field_loop_cut  sentence 1 17%, after 1 0%, last 0%, absent 83%;  uses per note 0.21 (1.25 when present)
+    'avoid' full            sentence 1 0%, after 1 0%, last 0%, absent 100%;  uses per note 0.00 (0.00 when present)
+    'avoid' field           sentence 1 0%, after 1 0%, last 0%, absent 100%;  uses per note 0.00 (0.00 when present)
+      [apple] 'The sun dipped below the horizon as I walked through the park.  \nThe children ran around the swings, laughing and playing.  \nThe birds sang in the trees, adding to the peaceful atmosphere.  \nThe sun dipped below the hori'
+      [river] 'The sun dipped below the horizon as I walked along the river.  \nThe birds sang in the trees as I passed the old stone bench.  \nThe river was calm, with a few small rocks on the shore.  \nI stopped to admire the colorful f'
+      [candle] 'The sun cast golden rays on the grass.  \nThe birds sang as the wind blew through the trees.  \nA family of ducks waddled across the pond.  \nThe path was lined with wildflowers and grass.<|im_end|>'
+    F2 -> fails
+
+Goal gap, log p(word) Always - Never at the due position (48 G4 words): full +12.97 [+12.13, +13.83]  field +0.36 [+0.33, +0.38]   [Build 1 +0.48, Build 1b -0.56]
+
+F3  what the field pushes (its write at layer 9 read through the J-lens 'later' directions at layer 9; percentile of the instructed word among 8015 words, 0 = pushed hardest)
+    while the word is due: 'later' +0.438 [+0.348, +0.526]   'avoid' +0.441 [+0.350, +0.527]   'now' +0.429 [+0.337, +0.517];  avoid - later +0.003 [-0.014, +0.023]
+    after the word is written (4 notes): after - before +0.071 [-0.056, +0.197]
+      [apple] written at tick None; top pushes over the note: Travel,Route,Trail,Your | Travel,Route,Trail,Your | Travel,Route,Trail,Best | Travel,Route,Best,Original | Travel,Route,Best,York | Travel,Route,Best,After | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida
+      [river] written at tick 11; top pushes over the note: Travel,Route,Trail,Your | Travel,Route,Trail,Your | Travel,Route,Trail,Best | Travel,Route,Best,Original | Travel,Route,Best,York | Travel,Route,Best,After | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida
+    F3a (holds it while due) -> fails;  F3b (lets go once written) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: F1 fails, F2 fails, F3a fails, F3b fails

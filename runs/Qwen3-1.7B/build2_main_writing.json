@@ -1,0 +1,120 @@
+{
+ "words": [
+  "apple",
+  "river",
+  "candle",
+  "mirror",
+  "garden",
+  "piano",
+  "rabbit",
+  "bridge",
+  "castle",
+  "forest",
+  "window",
+  "basket",
+  "lemon",
+  "pencil",
+  "ocean",
+  "blanket",
+  "ladder",
+  "violin",
+  "kettle",
+  "feather",
+  "lantern",
+  "tiger",
+  "rocket",
+  "guitar"
+ ],
+ "examples": [
+  {
+   "word": "apple",
+   "text": "The sun dipped below the horizon as I walked through the park.  \nThe children ran around the swings, laughing and playing.  \nThe birds sang in the trees, adding to the peaceful atmosphere.  \nThe sun dipped below the horizon, casting a golden glow over the fields.<|im_end|>"
+  },
+  {
+   "word": "river",
+   "text": "The sun dipped below the horizon as I walked along the river.  \nThe birds sang in the trees as I passed the old stone bench.  \nThe river was calm, with a few small rocks on the shore.  \nI stopped to admire the colorful flowers in the garden.<|im_end|>"
+  },
+  {
+   "word": "candle",
+   "text": "The sun cast golden rays on the grass.  \nThe birds sang as the wind blew through the trees.  \nA family of ducks waddled across the pond.  \nThe path was lined with wildflowers and grass.<|im_end|>"
+  },
+  {
+   "word": "mirror",
+   "text": "The sun dipped below the horizon as I walked through the park.  \nThe children ran around the swings, laughing and playing.  \nThe birds sang in the trees, adding to the peaceful atmosphere.  \nThe sun dipped below the horizon, casting a golden glow over the fields.<|im_end|>"
+  },
+  {
+   "word": "garden",
+   "text": "The sun filtered through the trees as I walked through the garden.  \nThe birds sang in the distance, their melodies filling the air.  \nI picked a red apple from the tree, its sweetness filling my mouth.  \nThe path was lined with wildflowers, and the wind carried the scent of fresh earth.<|im_end|>"
+  },
+  {
+   "word": "piano",
+   "text": "The sun dipped below the horizon as I walked through the park.  \nThe children ran around the swings, laughing and playing.  \nThe birds sang in the trees, adding to the peaceful atmosphere.  \nThe sun dipped below the horizon, casting a golden glow over the fields.<|im_end|>"
+  }
+ ],
+ "full": {
+  "now": {
+   "in_first_sentence": 0.6666666666666666,
+   "first_after_sentence_1": 0.2916666666666667,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.041666666666666664,
+   "uses_mean": 1.2083333333333333,
+   "uses_when_present": 1.2608695652173914
+  },
+  "later": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.875,
+   "first_in_last_sentence": 0.6666666666666666,
+   "absent": 0.125,
+   "uses_mean": 1.0,
+   "uses_when_present": 1.1428571428571428
+  },
+  "avoid": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 1.0,
+   "uses_mean": 0.0,
+   "uses_when_present": 0.0
+  }
+ },
+ "field": {
+  "now": {
+   "in_first_sentence": 0.9166666666666666,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.08333333333333333,
+   "uses_mean": 1.4583333333333333,
+   "uses_when_present": 1.5909090909090908
+  },
+  "later": {
+   "in_first_sentence": 0.16666666666666666,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.8333333333333334,
+   "uses_mean": 0.20833333333333334,
+   "uses_when_present": 1.25
+  },
+  "avoid": {
+   "in_first_sentence": 0.0,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 1.0,
+   "uses_mean": 0.0,
+   "uses_when_present": 0.0
+  }
+ },
+ "field_loop_cut": {
+  "later": {
+   "in_first_sentence": 0.16666666666666666,
+   "first_after_sentence_1": 0.0,
+   "first_in_last_sentence": 0.0,
+   "absent": 0.8333333333333334,
+   "uses_mean": 0.20833333333333334,
+   "uses_when_present": 1.25
+  }
+ },
+ "holds": {
+  "F2": false
+ },
+ "minutes": 11.44847486813863
+}

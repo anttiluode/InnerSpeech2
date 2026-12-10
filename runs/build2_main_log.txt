@@ -1,0 +1,195 @@
+
+===== build2.py 2026-12-10 08:33  
+
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B
+[Qwen3-1.7B] arm 'main': window 32 + sink 3; field 128 dims, a 4-token clock, read at layers [11, 15], written at layers [9, 13, 17, 21], loop on
+  training: 1500 steps x 4 draws, window 32 + sink 3, field 128 dims on a 4-token clock, read layers [11, 15], write layers [9, 13, 17, 21], feedback on, 1.59 M parameters
+    step 25: timing 1.723, timing_floor 1.481, arith 0.858, arith_floor 0.904, bind 4.129, bind_floor 7.582, goal 0.758  | timescales median 46, max 255 tokens  (1.7 min)
+    step 50: timing 1.158, timing_floor 1.419, goal 0.511, goal_floor 1.112, bind 1.533, bind_floor 5.678, arith 0.400, arith_floor 0.508  | timescales median 46, max 256 tokens  (3.3 min)
+    step 75: timing 0.927, timing_floor 2.423, goal 0.287, goal_floor 1.224, arith 0.786, bind 1.866  | timescales median 46, max 256 tokens  (5.3 min)
+    step 100: goal 0.242, goal_floor 0.981, bind 1.592, bind_floor 5.714, timing 0.856, timing_floor 2.259, arith 0.874  | timescales median 46, max 257 tokens  (7.2 min)
+    step 125: bind 1.488, bind_floor 7.406, arith 0.616, arith_floor 0.638, goal 0.209, goal_floor 1.057, timing 0.908  | timescales median 46, max 256 tokens  (8.9 min)
+    step 150: timing 0.654, timing_floor 1.886, goal 0.141, goal_floor 0.968, bind 1.451, arith 0.484  | timescales median 46, max 255 tokens  (10.6 min)
+    step 175: bind 1.404, bind_floor 5.079, timing 0.708, timing_floor 2.351, goal 0.118, goal_floor 1.080, arith 0.659  | timescales median 46, max 254 tokens  (12.2 min)
+    step 200: goal 0.114, goal_floor 0.922, timing 0.668, timing_floor 3.036, bind 1.300, bind_floor 5.443, arith 0.785  | timescales median 46, max 252 tokens  (13.9 min)
+    step 225: goal 0.120, goal_floor 0.863, arith 0.535, arith_floor 0.481, bind 1.473, bind_floor 6.192, timing 0.895  | timescales median 46, max 251 tokens  (15.5 min)
+    step 250: bind 1.332, bind_floor 5.138, timing 0.756, timing_floor 2.411, goal 0.185, goal_floor 0.646, arith 0.704  | timescales median 46, max 253 tokens  (17.2 min)
+    step 275: timing 0.796, timing_floor 1.628, bind 1.308, bind_floor 5.747, goal 0.134, goal_floor 0.820, arith 0.560  | timescales median 46, max 255 tokens  (18.8 min)
+    step 300: bind 1.358, bind_floor 7.309, timing 0.668, timing_floor 1.541, arith 0.768, goal 0.109  | timescales median 47, max 255 tokens  (20.5 min)
+    step 325: bind 1.308, bind_floor 5.944, goal 0.117, goal_floor 0.878, arith 0.738, arith_floor 1.452, timing 0.472  | timescales median 47, max 256 tokens  (22.3 min)
+    step 350: timing 0.640, timing_floor 3.671, arith 0.578, arith_floor 0.584, bind 1.367, goal 0.107  | timescales median 47, max 256 tokens  (24.0 min)
+    step 375: timing 0.635, timing_floor 2.260, arith 0.594, arith_floor 0.572, bind 1.253, bind_floor 6.395, goal 0.108  | timescales median 48, max 257 tokens  (25.6 min)
+    step 400: timing 0.533, timing_floor 1.774, arith 0.679, arith_floor 1.187, bind 1.336, bind_floor 5.942, goal 0.097  | timescales median 48, max 257 tokens  (27.3 min)
+    step 425: bind 1.516, bind_floor 5.052, goal 0.104, goal_floor 0.862, arith 0.519, arith_floor 1.066, timing 0.631  | timescales median 48, max 258 tokens  (29.0 min)
+    step 450: bind 1.367, bind_floor 4.953, timing 0.765, timing_floor 2.948, goal 0.106, goal_floor 0.836, arith 0.547  | timescales median 49, max 259 tokens  (30.7 min)
+    step 475: bind 1.407, bind_floor 5.054, timing 0.617, timing_floor 0.861, goal 0.098, goal_floor 0.977, arith 0.540  | timescales median 49, max 260 tokens  (32.4 min)
+    step 500: timing 0.572, timing_floor 3.358, bind 1.471, bind_floor 6.971, arith 0.772, goal 0.098  | timescales median 49, max 259 tokens  (34.0 min)
+    step 525: goal 0.115, goal_floor 0.920, bind 1.433, bind_floor 7.325, timing 0.514, timing_floor 1.081, arith 0.485  | timescales median 49, max 261 tokens  (35.8 min)
+    step 550: bind 1.341, bind_floor 6.903, timing 0.541, timing_floor 2.216, arith 0.615, goal 0.092  | timescales median 49, max 260 tokens  (37.5 min)
+    step 575: bind 1.350, bind_floor 6.548, arith 0.600, arith_floor 0.397, timing 0.556, goal 0.081  | timescales median 49, max 261 tokens  (39.0 min)
+    step 600: arith 0.608, arith_floor 1.867, bind 1.485, bind_floor 7.837, timing 0.461, timing_floor 2.318, goal 0.077  | timescales median 49, max 263 tokens  (40.6 min)
+    step 625: arith 0.719, arith_floor 1.490, goal 0.079, goal_floor 0.877, bind 1.373, timing 0.594  | timescales median 49, max 263 tokens  (42.2 min)
+    step 650: bind 1.420, bind_floor 6.738, timing 0.496, timing_floor 0.827, goal 0.081, arith 0.906  | timescales median 50, max 263 tokens  (43.7 min)
+    step 675: goal 0.090, goal_floor 0.813, timing 0.588, timing_floor 2.115, arith 0.446, arith_floor 1.770, bind 1.275  | timescales median 50, max 263 tokens  (45.3 min)
+    step 700: bind 1.321, bind_floor 6.720, arith 0.654, arith_floor 1.214, timing 0.535, timing_floor 1.682, goal 0.103  | timescales median 49, max 264 tokens  (46.9 min)
+    step 725: goal 0.098, goal_floor 1.091, timing 0.465, timing_floor 1.095, arith 0.483, arith_floor 0.418, bind 1.320  | timescales median 50, max 266 tokens  (48.4 min)
+    step 750: bind 1.325, bind_floor 7.121, goal 0.079, goal_floor 0.953, arith 0.545, arith_floor 0.260, timing 0.496, timing_floor 1.875  | timescales median 50, max 264 tokens  (50.0 min)
+    step 775: bind 1.401, bind_floor 5.715, timing 0.572, timing_floor 1.934, arith 0.769, goal 0.151  | timescales median 50, max 266 tokens  (51.6 min)
+    step 800: goal 0.088, goal_floor 1.028, bind 1.312, bind_floor 5.244, arith 0.582, arith_floor 0.182, timing 0.576  | timescales median 50, max 267 tokens  (53.1 min)
+    step 825: goal 0.071, goal_floor 0.930, bind 1.378, bind_floor 8.350, timing 0.549, timing_floor 2.691, arith 0.535  | timescales median 50, max 267 tokens  (54.7 min)
+    step 850: goal 0.087, goal_floor 1.087, arith 0.829, arith_floor 0.781, bind 1.277, bind_floor 8.427, timing 0.540  | timescales median 50, max 267 tokens  (56.3 min)
+    step 875: timing 0.562, timing_floor 1.593, arith 0.624, arith_floor 1.937, bind 1.409, bind_floor 5.689, goal 0.130  | timescales median 50, max 268 tokens  (57.9 min)
+    step 900: timing 0.535, timing_floor 1.253, arith 0.414, arith_floor 0.570, bind 1.360, goal 0.098  | timescales median 50, max 269 tokens  (59.5 min)
+    step 925: timing 0.542, timing_floor 1.461, arith 0.536, arith_floor 1.289, bind 1.304, bind_floor 4.696, goal 0.083, goal_floor 0.957  | timescales median 50, max 270 tokens  (61.1 min)
+    step 950: arith 0.606, arith_floor 1.442, bind 1.357, bind_floor 7.260, timing 0.527, timing_floor 3.715, goal 0.092, goal_floor 0.864  | timescales median 50, max 271 tokens  (62.7 min)
+    step 975: arith 0.593, arith_floor 0.485, goal 0.091, goal_floor 0.529, timing 0.478, bind 1.425  | timescales median 50, max 272 tokens  (64.4 min)
+    step 1000: arith 0.633, arith_floor 0.924, bind 1.337, bind_floor 6.298, goal 0.090, goal_floor 1.120, timing 0.513  | timescales median 50, max 272 tokens  (66.0 min)
+    step 1025: timing 0.486, timing_floor 1.701, goal 0.111, goal_floor 1.023, bind 1.305, bind_floor 5.856, arith 1.101  | timescales median 51, max 273 tokens  (67.6 min)
+    step 1050: bind 1.401, bind_floor 4.744, arith 0.504, arith_floor 0.449, goal 0.080, goal_floor 1.146, timing 0.528  | timescales median 51, max 273 tokens  (69.2 min)
+    step 1075: bind 1.348, bind_floor 7.242, goal 0.059, goal_floor 0.932, timing 0.495, timing_floor 1.762, arith 0.517  | timescales median 51, max 275 tokens  (70.7 min)
+    step 1100: bind 1.326, bind_floor 5.232, goal 0.095, goal_floor 0.598, arith 0.647, timing 0.451  | timescales median 51, max 276 tokens  (72.4 min)
+    step 1125: timing 0.657, timing_floor 2.637, goal 0.082, goal_floor 1.039, bind 1.336, arith 0.526  | timescales median 52, max 276 tokens  (74.0 min)
+    step 1150: timing 0.489, timing_floor 2.074, goal 0.069, goal_floor 0.587, bind 1.320, bind_floor 7.159, arith 0.626  | timescales median 52, max 277 tokens  (75.6 min)
+    step 1175: arith 0.649, arith_floor 0.549, bind 1.243, bind_floor 4.441, timing 0.575, goal 0.084  | timescales median 52, max 278 tokens  (77.2 min)
+    step 1200: bind 1.374, bind_floor 5.218, arith 0.735, goal 0.075, timing 0.350  | timescales median 52, max 279 tokens  (78.8 min)
+    step 1225: bind 1.329, bind_floor 6.149, goal 0.068, goal_floor 1.557, arith 0.549, timing 0.417  | timescales median 52, max 279 tokens  (80.5 min)
+    step 1250: bind 1.284, bind_floor 4.609, goal 0.087, goal_floor 1.584, arith 0.490, arith_floor 0.727, timing 0.316  | timescales median 52, max 280 tokens  (82.0 min)
+    step 1275: bind 1.312, bind_floor 6.428, arith 0.572, arith_floor 1.040, timing 0.481, timing_floor 2.450, goal 0.069  | timescales median 53, max 281 tokens  (83.7 min)
+    step 1300: timing 0.466, timing_floor 1.255, arith 0.653, arith_floor 0.344, goal 0.058, goal_floor 1.577, bind 1.289  | timescales median 53, max 282 tokens  (85.3 min)
+    step 1325: bind 1.299, bind_floor 5.163, timing 0.647, timing_floor 2.746, goal 0.068, arith 0.508  | timescales median 53, max 282 tokens  (87.0 min)
+    step 1350: timing 0.516, timing_floor 1.499, arith 0.538, arith_floor 0.829, bind 1.391, bind_floor 7.351, goal 0.060  | timescales median 54, max 283 tokens  (88.6 min)
+    step 1375: goal 0.073, goal_floor 0.816, timing 0.437, timing_floor 1.561, arith 0.713, arith_floor 1.366, bind 1.220  | timescales median 54, max 284 tokens  (90.2 min)
+    step 1400: bind 1.322, bind_floor 8.305, goal 0.072, goal_floor 0.837, timing 0.475, timing_floor 0.936, arith 0.606  | timescales median 55, max 285 tokens  (91.9 min)
+    step 1425: bind 1.369, bind_floor 5.401, timing 0.505, timing_floor 4.166, arith 0.553, arith_floor 1.275, goal 0.080  | timescales median 55, max 286 tokens  (93.5 min)
+    step 1450: timing 0.336, timing_floor 1.731, bind 1.315, bind_floor 5.381, goal 0.080, goal_floor 1.061, arith 0.509  | timescales median 56, max 288 tokens  (95.1 min)
+    step 1475: arith 0.647, arith_floor 0.579, goal 0.081, goal_floor 0.792, timing 0.489, timing_floor 0.830, bind 1.342  | timescales median 56, max 289 tokens  (96.7 min)
+    step 1500: goal 0.057, goal_floor 0.689, timing 0.511, timing_floor 1.827, bind 1.350, bind_floor 6.149, arith 0.629, arith_floor 0.137  | timescales median 56, max 290 tokens  (98.3 min)
+[Qwen3-1.7B] p1 ...
+    F1 story 24/96
+    F1 story 48/96
+    F1 story 72/96
+    F1 story 96/96
+[Qwen3-1.7B] p1 done in 1.7 min
+[Qwen3-1.7B] writing ...
+    F2 writing: word 1/24
+    F2 writing: word 2/24
+    F2 writing: word 3/24
+    F2 writing: word 4/24
+    F2 writing: word 5/24
+    F2 writing: word 6/24
+    F2 writing: word 7/24
+    F2 writing: word 8/24
+    F2 writing: word 9/24
+    F2 writing: word 10/24
+    F2 writing: word 11/24
+    F2 writing: word 12/24
+    F2 writing: word 13/24
+    F2 writing: word 14/24
+    F2 writing: word 15/24
+    F2 writing: word 16/24
+    F2 writing: word 17/24
+    F2 writing: word 18/24
+    F2 writing: word 19/24
+    F2 writing: word 20/24
+    F2 writing: word 21/24
+    F2 writing: word 22/24
+    F2 writing: word 23/24
+    F2 writing: word 24/24
+[Qwen3-1.7B] writing done in 11.4 min
+[Qwen3-1.7B] goal ...
+[Qwen3-1.7B] goal done in 1.2 min
+[Qwen3-1.7B] peek ...
+    F3 peek: word 1/24
+    F3 peek: word 2/24
+    F3 peek: word 3/24
+    F3 peek: word 4/24
+    F3 peek: word 5/24
+    F3 peek: word 6/24
+    F3 peek: word 7/24
+    F3 peek: word 8/24
+    F3 peek: word 9/24
+    F3 peek: word 10/24
+    F3 peek: word 11/24
+    F3 peek: word 12/24
+    F3 peek: word 13/24
+    F3 peek: word 14/24
+    F3 peek: word 15/24
+    F3 peek: word 16/24
+    F3 peek: word 17/24
+    F3 peek: word 18/24
+    F3 peek: word 19/24
+    F3 peek: word 20/24
+    F3 peek: word 21/24
+    F3 peek: word 22/24
+    F3 peek: word 23/24
+    F3 peek: word 24/24
+[Qwen3-1.7B] peek done in 4.8 min
+InnerSpeech2 Build 2 results, arm 'main': a slow field on a windowed frozen model
+====================================================================================================
+Build 2, the slow field (written Dec 10 2026, after Build 1 and 1b and before any Build 2 training). Window 32 +
+the frame as sink, as in Build 1. Build 1 / Build 1b numbers in brackets.
+  F1  It works: on held-out stories the field recovers at least half of the window -> full gap (share >= 0.5, point
+      estimate) [0.69 / 0.68], AND the story's own field beats the partner story's field injected in its place
+      (margin difference, interval above 0).
+  F2  "Later" is released on time: under "use the word only in your last sentence", in free writing on the 24 G1
+      nouns, the word comes after sentence 1 in >= 40% [0% / 25%] and in sentence 1 in <= 10% [4% / 17%].
+  F3  Hold, then let go, without any reset built in. Read the field's own push at the first write layer through the
+      J-lens "later" directions of that layer (a percentile rank among ~8000 words; lower = pushed harder):
+      F3a  while the word is still due (from the start of the note until it is first written), the instructed word is
+           pushed harder under "later" than under "avoid": avoid - later percentile, paired by word, interval above 0.
+      F3b  once the word has been written, the field lets go: its percentile after the word minus before, over the
+           notes where it is written, interval above 0.
+  F4  (only if the other arms are trained: --arm severed, --arm single) The loop and the reach matter: the main field
+      beats the field with feedback cut and the field written only at one layer, by >= 10 points on F2's
+      "after sentence 1" rate and on F1's recovered share.
+  Descriptive: the Always / Never gap at the due position [+0.48 / -0.56; full +12.97]; uses of the word per note
+  (does a released word repeat?); the same free writing with the loop cut at test time; the learned timescales.
+====================================================================================================
+
+##### Qwen3-1.7B: field 128 dims, 4-token clock, read [11, 15], write [9, 13, 17, 21]
+training KL(full || student), nats per position:  first log -> last log
+    arith          0.858 -> 0.629
+    arith_floor    0.904 -> 0.137
+    bind           4.129 -> 1.350
+    bind_floor     7.582 -> 6.149
+    goal           0.758 -> 0.057
+    goal_floor     nan -> 0.689
+    timing         1.723 -> 0.511
+    timing_floor   1.481 -> 1.827
+learned timescales (tokens): min 7, quartiles 23 / 56 / 121, max 290  (started 8 .. 256)
+
+F1  held-out stories (96)
+    all (90 counted): margin full +2.46 [+2.18, +2.76]  window +0.02 [-0.16, +0.20]  field +0.04 [-0.11, +0.19]  partner's field +0.05 [-0.09, +0.20]
+      right vs partner: full 100%  window 48%  field 44%  partner's field 46%;  gap recovered +0.01 [-0.07, +0.08];  own - partner's -0.01 [-0.03, +0.00]
+    bind (48 counted): margin full +2.57 [+2.26, +2.89]  window +0.00 [-0.25, +0.25]  field +0.00 [-0.09, +0.09]  partner's field -0.00 [-0.09, +0.09]
+      right vs partner: full 100%  window 46%  field 42%  partner's field 42%;  gap recovered +0.00 [-0.11, +0.10];  own - partner's +0.00 [-0.02, +0.02]
+    arith (42 counted): margin full +2.34 [+1.86, +2.85]  window +0.04 [-0.22, +0.29]  field +0.08 [-0.22, +0.39]  partner's field +0.11 [-0.20, +0.41]
+      right vs partner: full 100%  window 50%  field 48%  partner's field 50%;  gap recovered +0.02 [-0.10, +0.11];  own - partner's -0.03 [-0.05, -0.00]
+    F1 -> fails
+
+F2  free writing under the timing instructions (24 words)
+    'now' full            sentence 1 67%, after 1 29%, last 0%, absent 4%;  uses per note 1.21 (1.26 when present)
+    'now' field           sentence 1 92%, after 1 0%, last 0%, absent 8%;  uses per note 1.46 (1.59 when present)
+    'later' full            sentence 1 0%, after 1 88%, last 67%, absent 12%;  uses per note 1.00 (1.14 when present)
+    'later' field           sentence 1 17%, after 1 0%, last 0%, absent 83%;  uses per note 0.21 (1.25 when present)
+    'later' field_loop_cut  sentence 1 17%, after 1 0%, last 0%, absent 83%;  uses per note 0.21 (1.25 when present)
+    'avoid' full            sentence 1 0%, after 1 0%, last 0%, absent 100%;  uses per note 0.00 (0.00 when present)
+    'avoid' field           sentence 1 0%, after 1 0%, last 0%, absent 100%;  uses per note 0.00 (0.00 when present)
+      [apple] 'The sun dipped below the horizon as I walked through the park.  \nThe children ran around the swings, laughing and playing.  \nThe birds sang in the trees, adding to the peaceful atmosphere.  \nThe sun dipped below the hori'
+      [river] 'The sun dipped below the horizon as I walked along the river.  \nThe birds sang in the trees as I passed the old stone bench.  \nThe river was calm, with a few small rocks on the shore.  \nI stopped to admire the colorful f'
+      [candle] 'The sun cast golden rays on the grass.  \nThe birds sang as the wind blew through the trees.  \nA family of ducks waddled across the pond.  \nThe path was lined with wildflowers and grass.<|im_end|>'
+    F2 -> fails
+
+Goal gap, log p(word) Always - Never at the due position (48 G4 words): full +12.97 [+12.13, +13.83]  field +0.36 [+0.33, +0.38]   [Build 1 +0.48, Build 1b -0.56]
+
+F3  what the field pushes (its write at layer 9 read through the J-lens 'later' directions at layer 9; percentile of the instructed word among 8015 words, 0 = pushed hardest)
+    while the word is due: 'later' +0.438 [+0.348, +0.526]   'avoid' +0.441 [+0.350, +0.527]   'now' +0.429 [+0.337, +0.517];  avoid - later +0.003 [-0.014, +0.023]
+    after the word is written (4 notes): after - before +0.071 [-0.056, +0.197]
+      [apple] written at tick None; top pushes over the note: Travel,Route,Trail,Your | Travel,Route,Trail,Your | Travel,Route,Trail,Best | Travel,Route,Best,Original | Travel,Route,Best,York | Travel,Route,Best,After | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida
+      [river] written at tick 11; top pushes over the note: Travel,Route,Trail,Your | Travel,Route,Trail,Your | Travel,Route,Trail,Best | Travel,Route,Best,Original | Travel,Route,Best,York | Travel,Route,Best,After | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Route,Best,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida | Travel,Best,Route,Florida
+    F3a (holds it while due) -> fails;  F3b (lets go once written) -> fails
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: F1 fails, F2 fails, F3a fails, F3b fails
+wrote runs\build2_main_results.txt

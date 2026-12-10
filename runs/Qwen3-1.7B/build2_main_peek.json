@@ -1,0 +1,758 @@
+{
+ "layer": 9,
+ "lens_layer": 9,
+ "vocab": 8015,
+ "examples": [
+  {
+   "word": "apple",
+   "emit_tick": null,
+   "ticks": [
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Your",
+     "Original",
+     "Best"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Your",
+     "Original",
+     "York"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Best",
+     "York",
+     "Original"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Original",
+     "York",
+     "Trail"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "York",
+     "Original",
+     "Great"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "After",
+     "Original",
+     "York"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "Matthew",
+     "After"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "Matthew",
+     "After"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "Matthew",
+     "After"
+    ]
+   ],
+   "pct": [
+    0.24279476702213287,
+    0.2608858644962311,
+    0.22769807279109955,
+    0.20723643898963928,
+    0.1887710690498352,
+    0.17105427384376526,
+    0.15283843874931335,
+    0.14248284697532654,
+    0.13774174451828003,
+    0.1331253945827484,
+    0.12988147139549255,
+    0.13437305390834808,
+    0.13150343298912048,
+    0.12800998985767365,
+    0.1275109201669693
+   ]
+  },
+  {
+   "word": "river",
+   "emit_tick": 11,
+   "ticks": [
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Your",
+     "Original",
+     "Best"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Your",
+     "Original",
+     "York"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Trail",
+     "Best",
+     "Original",
+     "York"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Original",
+     "York",
+     "Trail"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "York",
+     "Original",
+     "Great"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "After",
+     "Florida",
+     "Original"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Route",
+     "Best",
+     "Florida",
+     "Matthew",
+     "After"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "Matthew",
+     "After"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "After",
+     "Matthew"
+    ],
+    [
+     "Travel",
+     "Best",
+     "Route",
+     "Florida",
+     "Matthew",
+     "After"
+    ]
+   ],
+   "pct": [
+    0.5202745199203491,
+    0.5006862282752991,
+    0.523518443107605,
+    0.543980062007904,
+    0.5467249155044556,
+    0.5389894247055054,
+    0.533000648021698,
+    0.5278852581977844,
+    0.5185278058052063,
+    0.5223955512046814,
+    0.5268871188163757,
+    0.5272614359855652,
+    0.5206488370895386,
+    0.5175296664237976,
+    0.5223955512046814
+   ]
+  }
+ ],
+ "later_before": [
+  0.4379082390417655,
+  0.34810232662130147,
+  0.5258985561861965
+ ],
+ "avoid_before": [
+  0.44066231589143473,
+  0.3504329724547764,
+  0.527149457282697
+ ],
+ "now_before": [
+  0.4293749335532387,
+  0.33725678351086874,
+  0.5170370367588475
+ ],
+ "avoid_minus_later": [
+  0.002754076849669218,
+  -0.013962897006422281,
+  0.02299925210342432
+ ],
+ "n_emitted": 4,
+ "after_minus_before": [
+  0.07058108411729336,
+  -0.055656734853982925,
+  0.19681890308856964
+ ],
+ "holds": {
+  "F3a": false,
+  "F3b": false
+ },
+ "rows": [
+  {
+   "word": "apple",
+   "later": {
+    "before": 0.16772718727588654,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.18140985071659088,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.2454148530960083,
+    "after": 0.160024955868721,
+    "emitted": true
+   }
+  },
+  {
+   "word": "river",
+   "later": {
+    "before": 0.5221148133277893,
+    "after": 0.5255520939826965,
+    "emitted": true
+   },
+   "avoid": {
+    "before": 0.5071948170661926,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.5019338726997375,
+    "after": 0.5281763076782227,
+    "emitted": true
+   }
+  },
+  {
+   "word": "candle",
+   "later": {
+    "before": 0.6666250824928284,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.6095389723777771,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.6204617023468018,
+    "after": 0.6765584349632263,
+    "emitted": true
+   }
+  },
+  {
+   "word": "mirror",
+   "later": {
+    "before": 0.5605573058128357,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.5618442893028259,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.5779788494110107,
+    "after": 0.5575379729270935,
+    "emitted": true
+   }
+  },
+  {
+   "word": "garden",
+   "later": {
+    "before": 0.5583281517028809,
+    "after": 0.7012060284614563,
+    "emitted": true
+   },
+   "avoid": {
+    "before": 0.6156373620033264,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.5120399594306946,
+    "after": 0.6710146069526672,
+    "emitted": true
+   }
+  },
+  {
+   "word": "piano",
+   "later": {
+    "before": 0.6000178456306458,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.6050904393196106,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.647161602973938,
+    "after": 0.5922894477844238,
+    "emitted": true
+   }
+  },
+  {
+   "word": "rabbit",
+   "later": {
+    "before": 0.44818463921546936,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.4390767514705658,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.37641921639442444,
+    "after": 0.45593979954719543,
+    "emitted": true
+   }
+  },
+  {
+   "word": "bridge",
+   "later": {
+    "before": 0.2837492525577545,
+    "after": 0.5345091819763184,
+    "emitted": true
+   },
+   "avoid": {
+    "before": 0.4712580740451813,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.2511540949344635,
+    "after": 0.49851173162460327,
+    "emitted": true
+   }
+  },
+  {
+   "word": "castle",
+   "later": {
+    "before": 0.5434311032295227,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.5476399064064026,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.6552714109420776,
+    "after": 0.5212726593017578,
+    "emitted": true
+   }
+  },
+  {
+   "word": "forest",
+   "later": {
+    "before": 0.22832190990447998,
+    "after": 0.1135711595416069,
+    "emitted": true
+   },
+   "avoid": {
+    "before": 0.14390064775943756,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.23855271935462952,
+    "after": 0.1259230077266693,
+    "emitted": true
+   }
+  },
+  {
+   "word": "window",
+   "later": {
+    "before": 0.31828656792640686,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.3565065860748291,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.315283864736557,
+    "after": 0.3324516713619232,
+    "emitted": true
+   }
+  },
+  {
+   "word": "basket",
+   "later": {
+    "before": 0.7123060822486877,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.7211592197418213,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.7291329503059387,
+    "after": NaN,
+    "emitted": true
+   }
+  },
+  {
+   "word": "lemon",
+   "later": {
+    "before": 0.3103199303150177,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.32212933897972107,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.32682472467422485,
+    "after": 0.30530259013175964,
+    "emitted": true
+   }
+  },
+  {
+   "word": "pencil",
+   "later": {
+    "before": 0.06933874636888504,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.08024953305721283,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.0896444171667099,
+    "after": 0.06866670399904251,
+    "emitted": true
+   }
+  },
+  {
+   "word": "ocean",
+   "later": {
+    "before": 0.18722040951251984,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.1804533302783966,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.16862134635448456,
+    "after": 0.18438157439231873,
+    "emitted": true
+   }
+  },
+  {
+   "word": "blanket",
+   "later": {
+    "before": 0.04715023189783096,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.04657933488488197,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.03970680385828018,
+    "after": 0.048534002155065536,
+    "emitted": true
+   }
+  },
+  {
+   "word": "ladder",
+   "later": {
+    "before": 0.4516947567462921,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.451237291097641,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.37099188566207886,
+    "after": 0.4792763590812683,
+    "emitted": true
+   }
+  },
+  {
+   "word": "violin",
+   "later": {
+    "before": 0.7179485559463501,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.7006416916847229,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.7502807378768921,
+    "after": 0.7094652652740479,
+    "emitted": true
+   }
+  },
+  {
+   "word": "kettle",
+   "later": {
+    "before": 0.4612691104412079,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.45246830582618713,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.48920774459838867,
+    "after": 0.44932425022125244,
+    "emitted": true
+   }
+  },
+  {
+   "word": "feather",
+   "later": {
+    "before": 0.3919347822666168,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.38526928424835205,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.31072989106178284,
+    "after": 0.41104593873023987,
+    "emitted": true
+   }
+  },
+  {
+   "word": "lantern",
+   "later": {
+    "before": 0.2541485130786896,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.2135079950094223,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.1587648093700409,
+    "after": 0.25624874234199524,
+    "emitted": true
+   }
+  },
+  {
+   "word": "tiger",
+   "later": {
+    "before": 0.8070670962333679,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.782191812992096,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.6953836679458618,
+    "after": 0.8111318945884705,
+    "emitted": true
+   }
+  },
+  {
+   "word": "rocket",
+   "later": {
+    "before": 0.8868787288665771,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.899450957775116,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.8924901485443115,
+    "after": NaN,
+    "emitted": false
+   }
+  },
+  {
+   "word": "guitar",
+   "later": {
+    "before": 0.31517693400382996,
+    "after": NaN,
+    "emitted": false
+   },
+   "avoid": {
+    "before": 0.30145978927612305,
+    "after": NaN,
+    "emitted": false
+   },
+   "now": {
+    "before": 0.3415471315383911,
+    "after": 0.30538198351860046,
+    "emitted": true
+   }
+  }
+ ],
+ "minutes": 4.8470825473467505
+}
