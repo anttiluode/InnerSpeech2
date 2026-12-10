@@ -1,0 +1,53 @@
+InnerSpeech2 Build 1 results: a short window, a trained matrix memory, and Gate 0's instruments on it
+====================================================================================================
+Build 1 (written Dec 9 2026, before any training or run). Window W = 32 tokens + the frame as sink; memory at
+depth 0.33. Bootstrap over items / words.
+  P1  The build works: on held-out stories (names, objects, distractors never seen in training) the memory recovers at
+      least half of the gap between the window alone and the full context (share >= 0.5, point estimate), AND the
+      story's own memory beats the partner story's memory written in its place (margin difference, interval above 0).
+      Only stories that the full-context model answers correctly and whose story is wholly outside the window count.
+  M1  The holding trace grows once holding is needed (Gate 0's G1, which measured 0.0000 on the full-context model):
+      M1a  timing tilt (X-specific later-minus-now reading, "later" vs "now" instruction) of the memory's read, at
+           positions where the instructed word is outside the window: interval above 0.
+      M1b  intent (X-specific later reading, "later" vs "avoid") of the memory's read: interval above 0.
+      Descriptive: the same on the residual stream after the read, the full-context model at the same positions, and
+      the window alone (must be exactly 0: the word is not visible to it).
+  M2  The existing reader reads the new memory (Gate 0b's mlp18): with the Always / Never switch and the word both
+      outside the window, patching mlp18 (Never into Always, over the window) removes at least 20% of the gap, interval
+      of its share above 0. Sanity: patching the memory's own add removes ~100% (it is the only road); the window
+      alone has a gap of exactly 0.
+  M3  What gets written (Gate 0b's B3: the frozen model's memory is read by the question, not packed at save time).
+      Stated hypothesis "the memory packs the result at save time": switching off the writes of the closing sentence
+      ("Keep in mind where the key is." / "... how many apples X has now.") costs more of the margin than switching off
+      the writes of the raw facts (the colour tokens / the number tokens): difference, interval above 0. If it fails
+      the other way (raw costs more, interval below 0), the memory stores raw facts and the answer is computed at
+      reading time, as in the frozen model. Control: as many random other story positions as the closing sentence has.
+  Capacity check (not a prediction): free writing under the three timing instructions, full / window / memory.
+====================================================================================================
+
+##### Qwen3-1.7B
+window 32 + sink 3; memory at layer 9, 8 heads x 64/64
+training KL(full || student), nats per position:  first log -> last log
+    arith          0.930 -> 0.372
+    bind           3.993 -> 0.169
+    goal           0.720 -> 0.060
+    goal_floor     1.075 -> 0.694
+    timing         1.485 -> 0.363
+    timing_floor   1.293 -> 2.320
+
+Rotation check: does the memory write along SelfSteeringAI's 15 -> 9 rotation? (120 prompts, 542 positions; R SelfSteeringAI's own (..\SelfSteeringAI\runs\Qwen3-1.7B\v2\rotations.pt))
+    mean cos(memory's add, X):   g9 = layer-9 gap   g15R = layer-15 gap rotated   g15Q = wrong planes   g15 = unrotated   rnd = chance
+    all (120): g9 -0.016 [-0.022, -0.010]  g15R +0.008 [+0.005, +0.011]  g15Q -0.011 [-0.013, -0.009]  g15 -0.004 [-0.008, +0.000]  rnd +0.002 [-0.001, +0.005]
+        g15R - g9 +0.024 [+0.017, +0.031];  g15R - g15Q +0.019 [+0.015, +0.022];  cos(g9, g15R) itself +0.014 [+0.009, +0.018]
+    bind (48): g9 +0.009 [+0.003, +0.014]  g15R -0.000 [-0.006, +0.006]  g15Q -0.004 [-0.008, +0.001]  g15 -0.006 [-0.015, +0.003]  rnd +0.004 [-0.002, +0.010]
+        g15R - g9 -0.009 [-0.017, -0.001];  g15R - g15Q +0.004 [-0.003, +0.010];  cos(g9, g15R) itself +0.020 [+0.014, +0.025]
+    arith (48): g9 -0.052 [-0.058, -0.046]  g15R +0.008 [+0.005, +0.011]  g15Q -0.016 [-0.018, -0.015]  g15 -0.013 [-0.016, -0.010]  rnd +0.002 [-0.003, +0.007]
+        g15R - g9 +0.060 [+0.053, +0.067];  g15R - g15Q +0.025 [+0.022, +0.028];  cos(g9, g15R) itself +0.000 [-0.008, +0.009]
+    timing (24): g9 +0.006 [+0.005, +0.007]  g15R +0.022 [+0.021, +0.023]  g15Q -0.016 [-0.017, -0.015]  g15 +0.018 [+0.018, +0.019]  rnd -0.002 [-0.004, +0.000]
+        g15R - g9 +0.016 [+0.014, +0.017];  g15R - g15Q +0.038 [+0.036, +0.039];  cos(g9, g15R) itself +0.029 [+0.029, +0.030]
+    -> found the rotation
+
+====================================================================================================
+Verdicts
+  Qwen3-1.7B: 
+  Qwen3-1.7B rotation check: found the rotation
