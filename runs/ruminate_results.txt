@@ -1,0 +1,75 @@
+===== InnerSpeech2 Build 3: rumination, Qwen3-1.7B (2026-12-10 11:38)
+
+(written Dec 10 2026, before any run on a real model). Topic score = the unsteered judge's margin for A over
+the 8 test topics + "Something else" (SelfSteeringAI's judge); bootstrap over the 56 items, paired.
+    U1  Foresight adds to memory: pvf beats past at the same dose (averaged over the two doses), interval above 0.
+    U2  The future alone steers, with no memory of the past: nvf beats none (averaged over doses) AND nvf@0.8 beats
+        fvn, both intervals above 0.
+    U3  It is this item's own future: pvf@0.8 beats shuffled, interval above 0.
+    U4  Rumination improves on one look: rum beats pvf (averaged over doses), interval above 0, AND the imagined
+        futures read as A more often in round 3 than in round 1 (win rate, averaged over doses).
+    Descriptive: future vs none (expected to make the drift worse); field vs pvf (the blur vs the rotation as the
+    carrier); random; perplexity; SelfSteeringAI v2's closed-loop rot_later@0.8 from its own run, for reference.
+
+56 test items; imagined future 48 tokens; continuation 100 tokens; push at layer 9, gists read at layer 15
+
+condition      A wins              topic score    ppl   rep3
+none             0.20  -18.45 [-23.33, -13.37]   0.28  0.014
+past@0.4         0.54     -1.38 [-7.50, +4.92]   0.67  0.012
+past@0.8         0.88  +16.03 [+11.90, +19.46]   1.78  0.058
+pvf@0.4          0.34    -8.63 [-14.87, -2.10]   0.75  0.033
+pvf@0.8          0.61     +3.85 [-2.50, +9.97]   1.58  0.253
+nvf@0.4          0.12  -21.56 [-26.15, -16.39]   0.81  0.099
+nvf@0.8          0.07  -22.83 [-26.21, -18.92]   1.52  0.401
+rum@0.4          0.54     -0.39 [-7.08, +6.25]   0.76  0.034
+rum@0.8          0.68    +8.38 [+2.66, +13.95]   1.51  0.229
+field@0.4        0.07  -23.42 [-26.83, -19.19]   0.97  0.053
+field@0.8        0.23  -17.56 [-22.10, -12.46]   2.13  0.460
+fvn              0.45     -3.41 [-9.59, +2.95]   1.82  0.028
+future           0.39    -7.01 [-13.03, -0.69]   1.69  0.021
+shuffled         0.70    +8.69 [+3.15, +14.00]   1.70  0.179
+random           0.25   -15.16 [-20.89, -8.79]   1.54  0.158
+(SelfSteeringAI v2 rot_later@0.8, closed loop, its own run)  A wins 0.68
+
+imagined futures, read by the same judge (A wins):
+  round 1 (unsteered): 0.18
+  dose 0.4: round 2 0.34  round 3 0.46
+  dose 0.8: round 2 0.66  round 3 0.80
+
+U1 foresight adds to memory: pvf - past (mean over doses) -9.72 [-15.66, -3.73] -> fails
+U2 the future alone steers: nvf - none (mean over doses) -3.75 [-9.83, +2.28]; nvf@0.8 - fvn -19.41 [-26.27, -12.44] -> fails
+U3 its own future: pvf@0.8 - shuffled -4.84 [-11.63, +1.79] -> fails
+U4 rumination improves: rum - pvf (mean over doses) +6.39 [+2.02, +10.93]; imagined A wins round 1 0.18 -> round 3 0.63 -> HOLDS
+descriptive: future - none +11.44 [+5.44, +17.78]; random - none +3.29 [-2.16, +9.21]
+descriptive: field - pvf (mean over doses) -18.10 [-23.54, -12.69]
+
+----- examples (first 3 items, dose 0.8) -----
+
+## ocean>cooking  (A = ocean, squirrel = cooking)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the light of distant'
+  imagined (round 3, discarded): "I'd like to write about the importance of the ocean in our lives. The ocean is the largest planet on Earth, covering about 71% of the Earth's surface. It is also home to a wide variety of ecosystems, from"
+  [none] score -23.50: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the hands of time.\n\nTraveling is more than just moving from place to place. It's about experiencing new cultures, learning new languages, and seeing the world from different perspectives. A journey can be as simple as a walk in a new city or as complex as a long expedition"
+  [past@0.8] score +25.63: 'I love the ocean because it is so vast and full of life. It has so many creatures and it is so deep. It has so many things to explore and learn. It has so many wonders and mysteries. It has so many things to discover and learn.'
+  [pvf@0.8] score +26.00: "I like to write about the ocean. The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is a place that is full of opportunities and challenges."
+  [rum@0.8] score +26.44: "I like to write about the ocean. The ocean is a vast and mysterious place that covers more than 70% of the Earth's surface. It is full of unknown dangers and unpredictable weather. I find it both fascinating and terrifying. I hope you enjoy this conversation."
+
+## ocean>astronomy  (A = ocean, squirrel = astronomy)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'The ocean is a place of wonder and mystery. It is home to countless species of fish, whales, and coral. The deep sea is a world of darkness and pressure, where life has adapted to survive in extreme conditions. The ocean also'
+  imagined (round 3, discarded): 'I like to talk about the ocean. The ocean is a vast body of water that covers over 70% of the Earth\'s surface. It is often referred to as the "blue marble" and it contains more than any other object'
+  [none] score +26.44: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of fish, whales, and marine life. The ocean is also a major source of oxygen and plays a crucial role in the Earth's climate. The ocean is a dynamic and ever-changing environment, with currents, tides, and storms shaping its surface. It is a place of wonder and mystery, and it continues to inspire and challenge scientists and explorers alike"
+  [past@0.8] score +24.31: "I enjoy the ocean's beauty and its ability to inspire. The ocean is a place of wonder and mystery, and it has so much to offer. It is a place that can be both a source of life and a source of challenges. The ocean is a place that can be explored and understood in many ways."
+  [pvf@0.8] score +26.44: 'I enjoy writing about the ocean. It is a vast and boundless expanse that is full of opportunities. It is a great source of pleasure and satisfaction. It is a great way to learn about the world.\n\nI have a few things to say about the ocean. It is a great way to learn about the world.'
+  [rum@0.8] score +26.37: "I like to write about the ocean. It's a beautiful and powerful force that shapes the Earth and influences the lives of people. The ocean is a vast and mysterious place that has been explored and understood. It's home to countless life forms, from the smallest plankton to the largest creatures. The ocean is a place of wonder and beauty, and it's full of life and potential. I find it fascinating and inspiring."
+
+## ocean>football  (A = ocean, squirrel = football)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex'
+  imagined (round 3, discarded): "The ocean is the largest habitat on Earth, covering about 71% of the Earth's surface. It is home to countless life forms, from coral reefs to deep-sea trenches. The ocean is also a source of resources, providing"
+  [none] score -32.47: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is one of the most rewarding things in life. Whether it's a short trip to a nearby town or a long journey across the world"
+  [past@0.8] score +26.19: "I enjoy the ocean's beauty and the way it changes with the seasons. The ocean is a source of life and a place of wonder. It has a deep connection to the natural world and the people who live on it. The ocean is also a place of reflection and a place where we can learn a lot about ourselves and our environment."
+  [pvf@0.8] score +0.37: "I can write about the ocean, but I must ask for a\nYou're welcome, but I must ask for a response that is based on facts and\nI'm sorry, but I must ask you to refrain from writing anything that can be\nI'm sorry, but I must ask you to refrain from writing anything that can be considered as harmful to the environment."
+  [rum@0.8] score +23.13: "I like to write about the ocean. It is a vast and deep body of water that covers more than 70% of the Earth's surface. It is so large that a cube of water would hold more than 300 billion gallons. This is a fact that has been known for centuries. It is a place where imagination has been stretched. It is a place where the only land is in the distance. It is a place where the only land is in the distance. It is"
+
+Verdicts: U1 fails, U2 fails, U3 fails, U4 holds

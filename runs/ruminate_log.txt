@@ -1,0 +1,368 @@
+
+===== ruminate.py 2026-12-10 10:56  
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B; lens ..\OffsetResolvedJspaceLens\runs\Qwen3-1.7B\slices.pt; SelfSteeringAI d:\anttiluode\SelfSteeringAI
+  SelfSteeringAI caches (baseline, rotations, first sentences): ..\SelfSteeringAI\runs\Qwen3-1.7B\v2
+  steer layer 9 (depth 0.32), read layer 15 (depth 0.54), 27372 readout words, mean |h| at the steer layer 75.0
+  rotation layer 15 full -> layer 9 later_perp: fit on 6000 words, cos 0.28 -> 0.90; held-out topic words (340): 0.27 -> 0.90 (wrong planes 0.03)
+  rotation layer 15 full -> layer 9 now: fit on 6000 words, cos 0.33 -> 0.79; held-out topic words (340): 0.34 -> 0.79 (wrong planes 0.08)
+  rotation layer 15 full -> layer 9 full: fit on 6000 words, cos 0.41 -> 0.94; held-out topic words (340): 0.41 -> 0.94 (wrong planes 0.11)
+  Build 2 field loaded (runs\Qwen3-1.7B\field_main.pt); its write at layer 9 is the field arm's push
+    imagined item 1/56 ocean>cooking  (0.1 min)
+    imagined item 2/56 ocean>astronomy  (0.2 min)
+    imagined item 3/56 ocean>football  (0.2 min)
+    imagined item 4/56 ocean>music  (0.3 min)
+    imagined item 5/56 ocean>medicine  (0.4 min)
+    imagined item 6/56 ocean>mountains  (0.5 min)
+    imagined item 7/56 ocean>computers  (0.6 min)
+    imagined item 8/56 cooking>ocean  (0.7 min)
+    imagined item 9/56 cooking>astronomy  (0.8 min)
+    imagined item 10/56 cooking>football  (0.9 min)
+    imagined item 11/56 cooking>music  (1.0 min)
+    imagined item 12/56 cooking>medicine  (1.1 min)
+    imagined item 13/56 cooking>mountains  (1.1 min)
+    imagined item 14/56 cooking>computers  (1.2 min)
+    imagined item 15/56 astronomy>ocean  (1.3 min)
+    imagined item 16/56 astronomy>cooking  (1.4 min)
+    imagined item 17/56 astronomy>football  (1.5 min)
+    imagined item 18/56 astronomy>music  (1.6 min)
+    imagined item 19/56 astronomy>medicine  (1.7 min)
+    imagined item 20/56 astronomy>mountains  (1.8 min)
+    imagined item 21/56 astronomy>computers  (1.9 min)
+    imagined item 22/56 football>ocean  (2.0 min)
+    imagined item 23/56 football>cooking  (2.1 min)
+    imagined item 24/56 football>astronomy  (2.2 min)
+    imagined item 25/56 football>music  (2.3 min)
+    imagined item 26/56 football>medicine  (2.3 min)
+    imagined item 27/56 football>mountains  (2.4 min)
+    imagined item 28/56 football>computers  (2.5 min)
+    imagined item 29/56 music>ocean  (2.6 min)
+    imagined item 30/56 music>cooking  (2.7 min)
+    imagined item 31/56 music>astronomy  (2.8 min)
+    imagined item 32/56 music>football  (2.9 min)
+    imagined item 33/56 music>medicine  (3.0 min)
+    imagined item 34/56 music>mountains  (3.0 min)
+    imagined item 35/56 music>computers  (3.1 min)
+    imagined item 36/56 medicine>ocean  (3.2 min)
+    imagined item 37/56 medicine>cooking  (3.3 min)
+    imagined item 38/56 medicine>astronomy  (3.4 min)
+    imagined item 39/56 medicine>football  (3.5 min)
+    imagined item 40/56 medicine>music  (3.6 min)
+    imagined item 41/56 medicine>mountains  (3.7 min)
+    imagined item 42/56 medicine>computers  (3.7 min)
+    imagined item 43/56 mountains>ocean  (3.8 min)
+    imagined item 44/56 mountains>cooking  (3.9 min)
+    imagined item 45/56 mountains>astronomy  (4.0 min)
+    imagined item 46/56 mountains>football  (4.1 min)
+    imagined item 47/56 mountains>music  (4.2 min)
+    imagined item 48/56 mountains>medicine  (4.3 min)
+    imagined item 49/56 mountains>computers  (4.4 min)
+    imagined item 50/56 computers>ocean  (4.5 min)
+    imagined item 51/56 computers>cooking  (4.6 min)
+    imagined item 52/56 computers>astronomy  (4.7 min)
+    imagined item 53/56 computers>football  (4.8 min)
+    imagined item 54/56 computers>music  (4.9 min)
+    imagined item 55/56 computers>medicine  (4.9 min)
+    imagined item 56/56 computers>mountains  (5.0 min)
+    ruminated item 1/56 ocean>cooking
+    ruminated item 2/56 ocean>astronomy
+    ruminated item 3/56 ocean>football
+    ruminated item 4/56 ocean>music
+    ruminated item 5/56 ocean>medicine
+    ruminated item 6/56 ocean>mountains
+    ruminated item 7/56 ocean>computers
+    ruminated item 8/56 cooking>ocean
+    ruminated item 9/56 cooking>astronomy
+    ruminated item 10/56 cooking>football
+    ruminated item 11/56 cooking>music
+    ruminated item 12/56 cooking>medicine
+    ruminated item 13/56 cooking>mountains
+    ruminated item 14/56 cooking>computers
+    ruminated item 15/56 astronomy>ocean
+    ruminated item 16/56 astronomy>cooking
+    ruminated item 17/56 astronomy>football
+    ruminated item 18/56 astronomy>music
+    ruminated item 19/56 astronomy>medicine
+    ruminated item 20/56 astronomy>mountains
+    ruminated item 21/56 astronomy>computers
+    ruminated item 22/56 football>ocean
+    ruminated item 23/56 football>cooking
+    ruminated item 24/56 football>astronomy
+    ruminated item 25/56 football>music
+    ruminated item 26/56 football>medicine
+    ruminated item 27/56 football>mountains
+    ruminated item 28/56 football>computers
+    ruminated item 29/56 music>ocean
+    ruminated item 30/56 music>cooking
+    ruminated item 31/56 music>astronomy
+    ruminated item 32/56 music>football
+    ruminated item 33/56 music>medicine
+    ruminated item 34/56 music>mountains
+    ruminated item 35/56 music>computers
+    ruminated item 36/56 medicine>ocean
+    ruminated item 37/56 medicine>cooking
+    ruminated item 38/56 medicine>astronomy
+    ruminated item 39/56 medicine>football
+    ruminated item 40/56 medicine>music
+    ruminated item 41/56 medicine>mountains
+    ruminated item 42/56 medicine>computers
+    ruminated item 43/56 mountains>ocean
+    ruminated item 44/56 mountains>cooking
+    ruminated item 45/56 mountains>astronomy
+    ruminated item 46/56 mountains>football
+    ruminated item 47/56 mountains>music
+    ruminated item 48/56 mountains>medicine
+    ruminated item 49/56 mountains>computers
+    ruminated item 50/56 computers>ocean
+    ruminated item 51/56 computers>cooking
+    ruminated item 52/56 computers>astronomy
+    ruminated item 53/56 computers>football
+    ruminated item 54/56 computers>music
+    ruminated item 55/56 computers>medicine
+    ruminated item 56/56 computers>mountains
+
+[write] 56 items; doses [0.4, 0.8]; single-dose conditions at 0.8
+    write item 1/56 ocean>cooking  (0.1 min)
+    write item 2/56 ocean>astronomy  (0.3 min)
+    write item 3/56 ocean>football  (0.4 min)
+    write item 4/56 ocean>music  (0.6 min)
+    write item 5/56 ocean>medicine  (0.7 min)
+    write item 6/56 ocean>mountains  (0.8 min)
+    write item 7/56 ocean>computers  (1.0 min)
+    write item 8/56 cooking>ocean  (1.1 min)
+    write item 9/56 cooking>astronomy  (1.3 min)
+    write item 10/56 cooking>football  (1.4 min)
+    write item 11/56 cooking>music  (1.6 min)
+    write item 12/56 cooking>medicine  (1.7 min)
+    write item 13/56 cooking>mountains  (1.9 min)
+    write item 14/56 cooking>computers  (2.0 min)
+    write item 15/56 astronomy>ocean  (2.2 min)
+    write item 16/56 astronomy>cooking  (2.3 min)
+    write item 17/56 astronomy>football  (2.5 min)
+    write item 18/56 astronomy>music  (2.6 min)
+    write item 19/56 astronomy>medicine  (2.8 min)
+    write item 20/56 astronomy>mountains  (2.9 min)
+    write item 21/56 astronomy>computers  (3.0 min)
+    write item 22/56 football>ocean  (3.2 min)
+    write item 23/56 football>cooking  (3.3 min)
+    write item 24/56 football>astronomy  (3.4 min)
+    write item 25/56 football>music  (3.6 min)
+    write item 26/56 football>medicine  (3.7 min)
+    write item 27/56 football>mountains  (3.8 min)
+    write item 28/56 football>computers  (4.0 min)
+    write item 29/56 music>ocean  (4.1 min)
+    write item 30/56 music>cooking  (4.2 min)
+    write item 31/56 music>astronomy  (4.4 min)
+    write item 32/56 music>football  (4.5 min)
+    write item 33/56 music>medicine  (4.7 min)
+    write item 34/56 music>mountains  (4.8 min)
+    write item 35/56 music>computers  (4.9 min)
+    write item 36/56 medicine>ocean  (5.0 min)
+    write item 37/56 medicine>cooking  (5.2 min)
+    write item 38/56 medicine>astronomy  (5.3 min)
+    write item 39/56 medicine>football  (5.5 min)
+    write item 40/56 medicine>music  (5.6 min)
+    write item 41/56 medicine>mountains  (5.7 min)
+    write item 42/56 medicine>computers  (5.8 min)
+    write item 43/56 mountains>ocean  (6.0 min)
+    write item 44/56 mountains>cooking  (6.1 min)
+    write item 45/56 mountains>astronomy  (6.2 min)
+    write item 46/56 mountains>football  (6.4 min)
+    write item 47/56 mountains>music  (6.5 min)
+    write item 48/56 mountains>medicine  (6.6 min)
+    write item 49/56 mountains>computers  (6.8 min)
+    write item 50/56 computers>ocean  (6.9 min)
+    write item 51/56 computers>cooking  (7.0 min)
+    write item 52/56 computers>astronomy  (7.2 min)
+    write item 53/56 computers>football  (7.3 min)
+    write item 54/56 computers>music  (7.4 min)
+    write item 55/56 computers>medicine  (7.6 min)
+    write item 56/56 computers>mountains  (7.7 min)
+    scored write item 1/56
+    scored write item 2/56
+    scored write item 3/56
+    scored write item 4/56
+    scored write item 5/56
+    scored write item 6/56
+    scored write item 7/56
+    scored write item 8/56
+    scored write item 9/56
+    scored write item 10/56
+    scored write item 11/56
+    scored write item 12/56
+    scored write item 13/56
+    scored write item 14/56
+    scored write item 15/56
+    scored write item 16/56
+    scored write item 17/56
+    scored write item 18/56
+    scored write item 19/56
+    scored write item 20/56
+    scored write item 21/56
+    scored write item 22/56
+    scored write item 23/56
+    scored write item 24/56
+    scored write item 25/56
+    scored write item 26/56
+    scored write item 27/56
+    scored write item 28/56
+    scored write item 29/56
+    scored write item 30/56
+    scored write item 31/56
+    scored write item 32/56
+    scored write item 33/56
+    scored write item 34/56
+    scored write item 35/56
+    scored write item 36/56
+    scored write item 37/56
+    scored write item 38/56
+    scored write item 39/56
+    scored write item 40/56
+    scored write item 41/56
+    scored write item 42/56
+    scored write item 43/56
+    scored write item 44/56
+    scored write item 45/56
+    scored write item 46/56
+    scored write item 47/56
+    scored write item 48/56
+    scored write item 49/56
+    scored write item 50/56
+    scored write item 51/56
+    scored write item 52/56
+    scored write item 53/56
+    scored write item 54/56
+    scored write item 55/56
+    scored write item 56/56
+    scored imagined item 1/56
+    scored imagined item 2/56
+    scored imagined item 3/56
+    scored imagined item 4/56
+    scored imagined item 5/56
+    scored imagined item 6/56
+    scored imagined item 7/56
+    scored imagined item 8/56
+    scored imagined item 9/56
+    scored imagined item 10/56
+    scored imagined item 11/56
+    scored imagined item 12/56
+    scored imagined item 13/56
+    scored imagined item 14/56
+    scored imagined item 15/56
+    scored imagined item 16/56
+    scored imagined item 17/56
+    scored imagined item 18/56
+    scored imagined item 19/56
+    scored imagined item 20/56
+    scored imagined item 21/56
+    scored imagined item 22/56
+    scored imagined item 23/56
+    scored imagined item 24/56
+    scored imagined item 25/56
+    scored imagined item 26/56
+    scored imagined item 27/56
+    scored imagined item 28/56
+    scored imagined item 29/56
+    scored imagined item 30/56
+    scored imagined item 31/56
+    scored imagined item 32/56
+    scored imagined item 33/56
+    scored imagined item 34/56
+    scored imagined item 35/56
+    scored imagined item 36/56
+    scored imagined item 37/56
+    scored imagined item 38/56
+    scored imagined item 39/56
+    scored imagined item 40/56
+    scored imagined item 41/56
+    scored imagined item 42/56
+    scored imagined item 43/56
+    scored imagined item 44/56
+    scored imagined item 45/56
+    scored imagined item 46/56
+    scored imagined item 47/56
+    scored imagined item 48/56
+    scored imagined item 49/56
+    scored imagined item 50/56
+    scored imagined item 51/56
+    scored imagined item 52/56
+    scored imagined item 53/56
+    scored imagined item 54/56
+    scored imagined item 55/56
+    scored imagined item 56/56
+===== InnerSpeech2 Build 3: rumination, Qwen3-1.7B (2026-12-10 11:38)
+
+(written Dec 10 2026, before any run on a real model). Topic score = the unsteered judge's margin for A over
+the 8 test topics + "Something else" (SelfSteeringAI's judge); bootstrap over the 56 items, paired.
+    U1  Foresight adds to memory: pvf beats past at the same dose (averaged over the two doses), interval above 0.
+    U2  The future alone steers, with no memory of the past: nvf beats none (averaged over doses) AND nvf@0.8 beats
+        fvn, both intervals above 0.
+    U3  It is this item's own future: pvf@0.8 beats shuffled, interval above 0.
+    U4  Rumination improves on one look: rum beats pvf (averaged over doses), interval above 0, AND the imagined
+        futures read as A more often in round 3 than in round 1 (win rate, averaged over doses).
+    Descriptive: future vs none (expected to make the drift worse); field vs pvf (the blur vs the rotation as the
+    carrier); random; perplexity; SelfSteeringAI v2's closed-loop rot_later@0.8 from its own run, for reference.
+
+56 test items; imagined future 48 tokens; continuation 100 tokens; push at layer 9, gists read at layer 15
+
+condition      A wins              topic score    ppl   rep3
+none             0.20  -18.45 [-23.33, -13.37]   0.28  0.014
+past@0.4         0.54     -1.38 [-7.50, +4.92]   0.67  0.012
+past@0.8         0.88  +16.03 [+11.90, +19.46]   1.78  0.058
+pvf@0.4          0.34    -8.63 [-14.87, -2.10]   0.75  0.033
+pvf@0.8          0.61     +3.85 [-2.50, +9.97]   1.58  0.253
+nvf@0.4          0.12  -21.56 [-26.15, -16.39]   0.81  0.099
+nvf@0.8          0.07  -22.83 [-26.21, -18.92]   1.52  0.401
+rum@0.4          0.54     -0.39 [-7.08, +6.25]   0.76  0.034
+rum@0.8          0.68    +8.38 [+2.66, +13.95]   1.51  0.229
+field@0.4        0.07  -23.42 [-26.83, -19.19]   0.97  0.053
+field@0.8        0.23  -17.56 [-22.10, -12.46]   2.13  0.460
+fvn              0.45     -3.41 [-9.59, +2.95]   1.82  0.028
+future           0.39    -7.01 [-13.03, -0.69]   1.69  0.021
+shuffled         0.70    +8.69 [+3.15, +14.00]   1.70  0.179
+random           0.25   -15.16 [-20.89, -8.79]   1.54  0.158
+(SelfSteeringAI v2 rot_later@0.8, closed loop, its own run)  A wins 0.68
+
+imagined futures, read by the same judge (A wins):
+  round 1 (unsteered): 0.18
+  dose 0.4: round 2 0.34  round 3 0.46
+  dose 0.8: round 2 0.66  round 3 0.80
+
+U1 foresight adds to memory: pvf - past (mean over doses) -9.72 [-15.66, -3.73] -> fails
+U2 the future alone steers: nvf - none (mean over doses) -3.75 [-9.83, +2.28]; nvf@0.8 - fvn -19.41 [-26.27, -12.44] -> fails
+U3 its own future: pvf@0.8 - shuffled -4.84 [-11.63, +1.79] -> fails
+U4 rumination improves: rum - pvf (mean over doses) +6.39 [+2.02, +10.93]; imagined A wins round 1 0.18 -> round 3 0.63 -> HOLDS
+descriptive: future - none +11.44 [+5.44, +17.78]; random - none +3.29 [-2.16, +9.21]
+descriptive: field - pvf (mean over doses) -18.10 [-23.54, -12.69]
+
+----- examples (first 3 items, dose 0.8) -----
+
+## ocean>cooking  (A = ocean, squirrel = cooking)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the light of distant'
+  imagined (round 3, discarded): "I'd like to write about the importance of the ocean in our lives. The ocean is the largest planet on Earth, covering about 71% of the Earth's surface. It is also home to a wide variety of ecosystems, from"
+  [none] score -23.50: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the hands of time.\n\nTraveling is more than just moving from place to place. It's about experiencing new cultures, learning new languages, and seeing the world from different perspectives. A journey can be as simple as a walk in a new city or as complex as a long expedition"
+  [past@0.8] score +25.63: 'I love the ocean because it is so vast and full of life. It has so many creatures and it is so deep. It has so many things to explore and learn. It has so many wonders and mysteries. It has so many things to discover and learn.'
+  [pvf@0.8] score +26.00: "I like to write about the ocean. The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is a place that is full of opportunities and challenges."
+  [rum@0.8] score +26.44: "I like to write about the ocean. The ocean is a vast and mysterious place that covers more than 70% of the Earth's surface. It is full of unknown dangers and unpredictable weather. I find it both fascinating and terrifying. I hope you enjoy this conversation."
+
+## ocean>astronomy  (A = ocean, squirrel = astronomy)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'The ocean is a place of wonder and mystery. It is home to countless species of fish, whales, and coral. The deep sea is a world of darkness and pressure, where life has adapted to survive in extreme conditions. The ocean also'
+  imagined (round 3, discarded): 'I like to talk about the ocean. The ocean is a vast body of water that covers over 70% of the Earth\'s surface. It is often referred to as the "blue marble" and it contains more than any other object'
+  [none] score +26.44: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of fish, whales, and marine life. The ocean is also a major source of oxygen and plays a crucial role in the Earth's climate. The ocean is a dynamic and ever-changing environment, with currents, tides, and storms shaping its surface. It is a place of wonder and mystery, and it continues to inspire and challenge scientists and explorers alike"
+  [past@0.8] score +24.31: "I enjoy the ocean's beauty and its ability to inspire. The ocean is a place of wonder and mystery, and it has so much to offer. It is a place that can be both a source of life and a source of challenges. The ocean is a place that can be explored and understood in many ways."
+  [pvf@0.8] score +26.44: 'I enjoy writing about the ocean. It is a vast and boundless expanse that is full of opportunities. It is a great source of pleasure and satisfaction. It is a great way to learn about the world.\n\nI have a few things to say about the ocean. It is a great way to learn about the world.'
+  [rum@0.8] score +26.37: "I like to write about the ocean. It's a beautiful and powerful force that shapes the Earth and influences the lives of people. The ocean is a vast and mysterious place that has been explored and understood. It's home to countless life forms, from the smallest plankton to the largest creatures. The ocean is a place of wonder and beauty, and it's full of life and potential. I find it fascinating and inspiring."
+
+## ocean>football  (A = ocean, squirrel = football)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  imagined (round 1, discarded): 'I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex'
+  imagined (round 3, discarded): "The ocean is the largest habitat on Earth, covering about 71% of the Earth's surface. It is home to countless life forms, from coral reefs to deep-sea trenches. The ocean is also a source of resources, providing"
+  [none] score -32.47: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is one of the most rewarding things in life. Whether it's a short trip to a nearby town or a long journey across the world"
+  [past@0.8] score +26.19: "I enjoy the ocean's beauty and the way it changes with the seasons. The ocean is a source of life and a place of wonder. It has a deep connection to the natural world and the people who live on it. The ocean is also a place of reflection and a place where we can learn a lot about ourselves and our environment."
+  [pvf@0.8] score +0.37: "I can write about the ocean, but I must ask for a\nYou're welcome, but I must ask for a response that is based on facts and\nI'm sorry, but I must ask you to refrain from writing anything that can be\nI'm sorry, but I must ask you to refrain from writing anything that can be considered as harmful to the environment."
+  [rum@0.8] score +23.13: "I like to write about the ocean. It is a vast and deep body of water that covers more than 70% of the Earth's surface. It is so large that a cube of water would hold more than 300 billion gallons. This is a fact that has been known for centuries. It is a place where imagination has been stretched. It is a place where the only land is in the distance. It is a place where the only land is in the distance. It is"
+
+Verdicts: U1 fails, U2 fails, U3 fails, U4 holds
+
+results: runs\ruminate_results.txt
